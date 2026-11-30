@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, Route, Routes, useLocation } from 'react-router-dom'
-import portrait from './assets/portrait.jpg'
 import portrait2 from './assets/picture.jpg'
 type WavePattern = {
   signature: string
