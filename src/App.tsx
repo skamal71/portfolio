@@ -1,4 +1,322 @@
+import { useEffect, useRef, useState } from 'react'
 import { Link, Route, Routes, useLocation } from 'react-router-dom'
+import portrait from './assets/portrait.jpg'
+import portrait2 from './assets/picture.jpg'
+type WavePattern = {
+  signature: string
+  phase: number
+  frequency: number
+  amplitude: number
+  secondaryPhase: number
+  secondaryAmplitude: number
+}
+
+const seenWaveSignatures = new Set<string>()
+
+function createWavePattern(): WavePattern {
+  let pattern: WavePattern
+
+  do {
+    pattern = {
+      phase: Math.random() * Math.PI * 2,
+      frequency: 1.2 + Math.random() * 2.8,
+      amplitude: 10 + Math.random() * 13,
+      secondaryPhase: Math.random() * Math.PI * 2,
+      secondaryAmplitude: 4 + Math.random() * 8,
+      signature: '',
+    }
+    pattern.signature = getWavePath(pattern, 0)
+  } while (seenWaveSignatures.has(pattern.signature))
+
+  seenWaveSignatures.add(pattern.signature)
+  return pattern
+}
+
+function getWavePath(wave: WavePattern, elapsedSeconds: number) {
+  const points = Array.from({ length: 81 }, (_, pointIndex) => {
+    const x = (pointIndex / 80) * 1000
+    const progress = pointIndex / 80
+    const y =
+      50 +
+      wave.amplitude *
+        Math.sin(progress * Math.PI * 2 * wave.frequency + wave.phase - elapsedSeconds * 2) +
+      wave.secondaryAmplitude *
+        Math.sin(progress * Math.PI * 4 + wave.secondaryPhase - elapsedSeconds * 1.2)
+
+    return `${pointIndex === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${y.toFixed(2)}`
+  })
+
+  return points.join(' ')
+}
+
+function InteractiveWave() {
+  const [wave, setWave] = useState(createWavePattern)
+  const pathRef = useRef<SVGPathElement>(null)
+
+  useEffect(() => {
+    const path = pathRef.current
+    if (!path || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
+    let frameId = 0
+    let startTime: number | undefined
+    const animate = (timestamp: number) => {
+      startTime ??= timestamp
+      path.setAttribute('d', getWavePath(wave, (timestamp - startTime) / 1000))
+      frameId = window.requestAnimationFrame(animate)
+    }
+
+    frameId = window.requestAnimationFrame(animate)
+    return () => window.cancelAnimationFrame(frameId)
+  }, [wave])
+
+  return (
+    <button
+      type="button"
+      className="wave-redraw"
+      aria-label="Draw a new wave pattern"
+      title="Click to draw a new wave"
+      onClick={() => setWave(createWavePattern())}
+      onPointerMove={(event) => {
+        const bounds = event.currentTarget.getBoundingClientRect()
+        event.currentTarget.style.setProperty('--shine-x', `${event.clientX - bounds.left}px`)
+        event.currentTarget.style.setProperty('--shine-y', `${event.clientY - bounds.top}px`)
+      }}
+    >
+      <svg
+        key={wave.signature}
+        viewBox="0 0 1000 100"
+        preserveAspectRatio="none"
+        role="img"
+        aria-label="Generated white wave. Click to draw a different wave."
+      >
+        <path ref={pathRef} d={getWavePath(wave, 0)} className="wave-line" />
+      </svg>
+    </button>
+  )
+}
+
+type Point = { x: number; y: number }
+type GameStatus = 'ready' | 'playing' | 'over' | 'won'
+
+const BOARD_COLUMNS = 20
+const BOARD_ROWS = 8
+const INITIAL_SNAKE: Point[] = [
+  { x: 5, y: 4 },
+  { x: 4, y: 4 },
+  { x: 3, y: 4 },
+]
+const INITIAL_FOOD: Point = { x: 15, y: 4 }
+const KEY_DIRECTIONS: Record<string, Point> = {
+  ArrowUp: { x: 0, y: -1 },
+  ArrowDown: { x: 0, y: 1 },
+  ArrowLeft: { x: -1, y: 0 },
+  ArrowRight: { x: 1, y: 0 },
+}
+
+function findFood(snake: Point[]): Point | null {
+  const freeCells: Point[] = []
+
+  for (let y = 0; y < BOARD_ROWS; y += 1) {
+    for (let x = 0; x < BOARD_COLUMNS; x += 1) {
+      if (!snake.some((segment) => segment.x === x && segment.y === y)) {
+        freeCells.push({ x, y })
+      }
+    }
+  }
+
+  if (freeCells.length === 0) return null
+  return freeCells[Math.floor(Math.random() * freeCells.length)]
+}
+
+function SnakeGame() {
+  const [snake, setSnake] = useState(INITIAL_SNAKE)
+  const [food, setFood] = useState(INITIAL_FOOD)
+  const [score, setScore] = useState(0)
+  const [status, setStatus] = useState<GameStatus>('ready')
+  const directionRef = useRef<Point>({ x: 1, y: 0 })
+  const queuedDirectionRef = useRef<Point>({ x: 1, y: 0 })
+
+  const queueDirection = (direction: Point) => {
+    const current = directionRef.current
+    if (direction.x === -current.x && direction.y === -current.y) return
+    queuedDirectionRef.current = direction
+  }
+
+  const startGame = () => {
+    const nextSnake = INITIAL_SNAKE.map((segment) => ({ ...segment }))
+    const nextFood = findFood(nextSnake)
+    if (!nextFood) {
+      setStatus('won')
+      return
+    }
+
+    directionRef.current = { x: 1, y: 0 }
+    queuedDirectionRef.current = { x: 1, y: 0 }
+    setSnake(nextSnake)
+    setFood(nextFood)
+    setScore(0)
+    setStatus('playing')
+  }
+
+  useEffect(() => {
+    if (status !== 'playing') return
+
+    const intervalId = window.setInterval(() => {
+      const direction = queuedDirectionRef.current
+      const head = {
+        x: snake[0].x + direction.x,
+        y: snake[0].y + direction.y,
+      }
+      const eatsFood = head.x === food.x && head.y === food.y
+      const body = eatsFood ? snake : snake.slice(0, -1)
+      const hitWall =
+        head.x < 0 ||
+        head.x >= BOARD_COLUMNS ||
+        head.y < 0 ||
+        head.y >= BOARD_ROWS
+      const hitSnake = body.some((segment) => segment.x === head.x && segment.y === head.y)
+
+      if (hitWall || hitSnake) {
+        setStatus('over')
+        return
+      }
+
+      const nextSnake = eatsFood
+        ? [head, ...snake]
+        : [head, ...snake.slice(0, -1)]
+      directionRef.current = direction
+      setSnake(nextSnake)
+
+      if (eatsFood) {
+        setScore((currentScore) => currentScore + 1)
+        const nextFood = findFood(nextSnake)
+        if (nextFood) {
+          setFood(nextFood)
+        } else {
+          setStatus('won')
+        }
+      }
+    }, 160)
+
+    return () => window.clearInterval(intervalId)
+  }, [food, snake, status])
+
+  const statusText = {
+    ready: 'Ready',
+    playing: 'Playing',
+    over: 'Game over',
+    won: 'You win!',
+  }[status]
+
+  return (
+    <section className="mt-5 w-full rounded-lg border border-[#8b75ad] bg-[#1a1028]/80 p-3">
+      <div className="flex items-center justify-between">
+        <div>
+          <p className="text-[0.65rem] uppercase tracking-[0.25em] text-[#c4b5fd]">Mini arcade</p>
+          <h3 className="text-sm font-bold">Snake</h3>
+        </div>
+        <p className="text-sm font-semibold">Score: {score}</p>
+      </div>
+
+      <div
+        className="mt-3 grid aspect-[5/2] gap-0.5 rounded-md border border-[#8b75ad] bg-[#10081a] p-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#c4b5fd]"
+        role="group"
+        aria-label="Snake game board"
+        aria-describedby="snake-instructions"
+        tabIndex={0}
+        style={{
+          gridTemplateColumns: `repeat(${BOARD_COLUMNS}, minmax(0, 1fr))`,
+          gridTemplateRows: `repeat(${BOARD_ROWS}, minmax(0, 1fr))`,
+        }}
+        onKeyDown={(event) => {
+          const direction = KEY_DIRECTIONS[event.key]
+          if (!direction) return
+          event.preventDefault()
+          queueDirection(direction)
+        }}
+      >
+        {Array.from({ length: BOARD_COLUMNS * BOARD_ROWS }, (_, index) => {
+          const x = index % BOARD_COLUMNS
+          const y = Math.floor(index / BOARD_COLUMNS)
+          const snakeIndex = snake.findIndex((segment) => segment.x === x && segment.y === y)
+          const isFood = food.x === x && food.y === y
+
+          return (
+            <span
+              key={index}
+              aria-hidden="true"
+              className={`rounded-[2px] ${
+                snakeIndex === 0
+                  ? 'bg-white shadow-[0_0_8px_rgba(255,255,255,0.8)]'
+                  : snakeIndex > 0
+                    ? 'bg-[#a855f7]'
+                    : isFood
+                      ? 'rounded-full bg-[#f472b6] shadow-[0_0_8px_rgba(244,114,182,0.8)]'
+                      : 'bg-[#2e2140]'
+              }`}
+            />
+          )
+        })}
+      </div>
+
+      <p id="snake-instructions" className="sr-only">
+        Use the arrow keys while the game board is focused, or use the directional buttons.
+        Avoid the walls and your own tail.
+      </p>
+      <div className="mt-3 flex items-center justify-between gap-3">
+        <p className="text-xs text-[#d8cef0]" aria-live="polite">
+          {statusText}
+        </p>
+        <button
+          type="button"
+          onClick={startGame}
+          className="rounded-md border border-[#c4b5fd] bg-[#3b1c71] px-3 py-1.5 text-xs font-semibold transition-colors hover:bg-[#4c1d95] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#ede9fe]"
+        >
+          {status === 'ready' ? 'Start game' : status === 'playing' ? 'Restart' : 'Play again'}
+        </button>
+      </div>
+      <div className="mt-2 flex items-center justify-between">
+        <span className="text-xs text-[#a99bb8]">Arrow keys or touch</span>
+        <div className="grid grid-cols-3 gap-1" aria-label="Touch controls">
+          <span />
+          <button
+            type="button"
+            aria-label="Move up"
+            onClick={() => queueDirection(KEY_DIRECTIONS.ArrowUp)}
+            className="snake-control"
+          >
+            ↑
+          </button>
+          <span />
+          <button
+            type="button"
+            aria-label="Move left"
+            onClick={() => queueDirection(KEY_DIRECTIONS.ArrowLeft)}
+            className="snake-control"
+          >
+            ←
+          </button>
+          <button
+            type="button"
+            aria-label="Move down"
+            onClick={() => queueDirection(KEY_DIRECTIONS.ArrowDown)}
+            className="snake-control"
+          >
+            ↓
+          </button>
+          <button
+            type="button"
+            aria-label="Move right"
+            onClick={() => queueDirection(KEY_DIRECTIONS.ArrowRight)}
+            className="snake-control"
+          >
+            →
+          </button>
+        </div>
+      </div>
+    </section>
+  )
+}
 
 const navItems = [
   { name: 'Home', path: '/' },
@@ -86,10 +404,8 @@ const publications = [
 
 function App() {
   return (
-    <div className="min-h-screen bg-[#10081a] text-[#ede9fe]">
-      <div className="mx-auto max-w-7xl overflow-hidden rounded-2xl border border-[#c4b5fd] bg-[#1a1028] shadow-[8px_8px_0_0_#4c1d95]">
-        <AppShell />
-      </div>
+    <div className="min-h-screen bg-[#1a1028] text-[#ede9fe]">
+      <AppShell />
     </div>
   )
 }
@@ -178,9 +494,17 @@ function HomePage() {
               Contact Me
             </Link>
           </div>
+          <SnakeGame />
         </div>
 
         <div className="flex flex-col justify-between rounded-xl border border-[#c4b5fd] bg-[#3b1c71] p-5">
+          <figure className="portrait-frame mx-auto mb-5 aspect-square w-full max-w-64 overflow-hidden border border-[#c4b5fd]">
+            <img
+              src={portrait2}
+              alt="Sajid Kamal"
+              className="h-full w-full object-cover object-[center_72%]"
+            />
+          </figure>
           <div>
             <p className="text-xs uppercase tracking-[0.4em]">Currently</p>
             <p className="mt-2 text-2xl font-bold">Seeking 2027 summer research &amp; internship opportunities</p>
@@ -202,6 +526,8 @@ function HomePage() {
         </div>
       </section>
 
+      <InteractiveWave />
+
       <section className="grid gap-6 md:grid-cols-[1.1fr_0.9fr]">
         <div className="rounded-xl border border-[#c4b5fd] bg-[#24143b] p-6">
           <SectionTitle eyebrow="About" title="What I work on" />
@@ -220,7 +546,7 @@ function HomePage() {
         <div className="rounded-xl border border-[#c4b5fd] bg-[#3b1c71] p-6">
           <SectionTitle eyebrow="Highlights" title="Recent work" />
           <ul className="space-y-3 text-sm">
-            <li> * Published research on LLMs and differential privacy</li>
+            <li> * Published research on LLMs and Differential Privacy</li>
           </ul>
         </div>
       </section>
