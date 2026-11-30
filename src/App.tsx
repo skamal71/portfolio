@@ -168,7 +168,7 @@ function HomePage() {
             Building reliable systems and thoughtful research.
           </h2>
           <p className="mt-4 max-w-2xl text-base text-[#d8cef0]">
-            I am currently a graduate student at Pennsylvania State University. My research area is: Cybersecurity, Data Privacy, &amp; Machine Learning. I am currently looking for reearch and internship opportunities for the summer 2027.
+            I am currently a graduate student at Pennsylvania State University. My research area is: Cybersecurity, Data Privacy, &amp; Machine Learning. I am currently looking for research and internship opportunities for the summer 2027.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Link to="/projects" className="rounded-lg border border-[#c4b5fd] bg-[#a855f7] px-5 py-3 text-sm font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 hover:border-[#ede9fe] hover:bg-[#ede9fe] hover:text-[#1a1028] hover:shadow-[0_0_18px_rgba(237,233,254,0.4)]">
