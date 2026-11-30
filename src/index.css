@@ -6,8 +6,8 @@
   font-family: 'Inter', 'Segoe UI', sans-serif;
   line-height: 1.5;
   font-weight: 400;
-  color: #1f1a14;
-  background: #efe1b5;
+  color: #ede9fe;
+  background: #10081a;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -23,10 +23,32 @@ body {
   min-width: 320px;
   min-height: 100vh;
   background:
-    linear-gradient(rgba(239, 225, 181, 0.92), rgba(239, 225, 181, 0.92)),
-    radial-gradient(circle at top, rgba(255, 255, 255, 0.2), transparent 20%);
+    linear-gradient(rgba(16, 8, 26, 0.96), rgba(16, 8, 26, 0.96)),
+    radial-gradient(circle at top, rgba(168, 85, 247, 0.25), transparent 30%);
 }
 
 #root {
   min-height: 100vh;
+}
+
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.page-transition {
+  animation: page-enter 260ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-transition {
+    animation: none;
+  }
 }

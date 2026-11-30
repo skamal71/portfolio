@@ -5,78 +5,89 @@ const navItems = [
   { name: 'Projects', path: '/projects' },
   { name: 'Experience', path: '/experience' },
   { name: 'Publications', path: '/publications' },
-  { name: 'Blog', path: '/blog' },
   { name: 'Contact', path: '/contact' },
 ]
 
 const featuredProjects = [
   {
-    title: 'CampusOps Analytics',
+    title: 'Image Classification: CNN vs. Linear Baselines',
     summary:
-      'Built a real-time dashboard for tracking student engagement and resource usage across campus events.',
-    tags: ['React', 'Node.js', 'Charts'],
+      'Led model development for a 3-person team, training a CNN in PyTorch on 22,500+ images to 86% test accuracy, outperforming logistic-regression baselines (78%/73%) on an identical split.',
+    tags: ['Python', 'PyTorch', 'scikit-learn'],
+    link: 'https://github.com/skamal71/Final-Project-hzhang4-skamal1-nbrobbe1-main',
   },
   {
-    title: 'AI Study Companion',
+    title: 'Optimizing Compiler for a Functional Language',
     summary:
-      'Designed a personalized assistant that turns lecture notes into flashcards and weekly study plans.',
-    tags: ['TypeScript', 'Python', 'LLM'],
+      'Built a full compiler in OCaml translating a custom functional language to x86-64 assembly — lexing, parsing, static type checking, code generation, closures, and channel-based parallelism.',
+    tags: ['OCaml', 'x86-64', 'Menhir'],
+    link: 'https://github.com/skamal71/compiler',
   },
   {
-    title: 'Open Source Bug Hunt',
+    title: 'Differential Privacy Metadata Release',
     summary:
-      'Contributed fixes and documentation updates to improve onboarding for first-time contributors.',
-    tags: ['Git', 'Testing', 'Documentation'],
+      'Built a DP research pipeline (Laplace and Gaussian/zCDP) that selects metadata fields under a fixed privacy budget via a dynamic-programming knapsack, evaluated with Monte Carlo trials. Paper under review at PETS 2027.',
+    tags: ['Python', 'NumPy', 'SciPy'],
+    link: 'https://github.com/skamal71/Metadata_Release_DP',
+  },
+  {
+    title: 'TargetPractice',
+    summary:
+      'Built a full-stack Next.js platform simulating adversarial scam conversations via three interacting LLM personas, with modular APIs, JWT auth, and a MongoDB schema. Presented at ACM CHI 2026.',
+    tags: ['Next.js', 'TypeScript', 'LLM', 'MongoDB'],
+    link: 'https://arxiv.org/abs/2601.22426',
   },
 ]
 
 const experiences = [
   {
-    role: 'Software Engineering Intern',
-    company: 'TechNova Labs',
-    period: 'May 2025 – Aug 2025',
+    role: 'Software Development Engineering Intern',
+    company: 'Amazon.com Services LLC — Payments Organization',
+    period: 'May 2024 – Aug 2024',
     details:
-      'Built internal tools, improved API response times, and worked closely with product and design teams.',
+      'Integrated AWS X-Ray distributed tracing into the Payment Service to surface latency and bottlenecks, improving monthly ticket throughput by 12.5%. Shipped an AspectJ-based AOP library letting other teams adopt tracing via a single @AWSXRayTrace annotation.',
   },
   {
-    role: 'Data Analyst Intern',
-    company: 'Pulse Analytics',
-    period: 'Jan 2025 – Apr 2025',
+    role: 'Software Development Engineering Intern',
+    company: 'Amazon.com Services LLC — Payments Organization',
+    period: 'May 2023 – Aug 2023',
     details:
-      'Automated reporting workflows and created dashboards that reduced manual analysis time by 40%.',
+      'Corrected authorization processing for 385,000+ transactions by fixing zip-code formatting defects across the legacy and PSXT Amex plugins. Built callback-URI handling and a FORCE_APPROVE path during the plugin migration from legacy PCES to PSXT.',
+  },
+  {
+    role: 'Technical Lead / Research Assistant',
+    company: 'Collective Resilience Lab, Swarthmore College',
+    period: 'May 2025 – Dec 2025',
+    details:
+      'Built TargetPractice, a full-stack LLM platform simulating adversarial scam conversations, and ran a 150-participant study showing statistically significant gains in scam recognition (p < .05). Work produced two papers (ACM CUI 2025, ACM CHI 2026).',
   },
 ]
 
 const publications = [
   {
-    title: 'Designing Human-Centered AI for Student Support',
-    venue: 'ACM SIGCHI Student Research Symposium',
+    title: 'Modeling Metadata Release Under Differential Privacy',
+    venue: 'Proceedings on Privacy Enhancing Technologies (PETS) — under review',
+    year: '2027',
+    link: '',
+  },
+  {
+    title: 'TargetPractice: Simulating Conversations with LLMs can Protect Against Online Scams',
+    venue: 'ACM CHI Conference on Human Factors in Computing Systems',
+    year: '2026',
+    link: 'https://arxiv.org/abs/2601.22426',
+  },
+  {
+    title: 'Promoting Online Safety by Simulating Unsafe Conversations with LLMs',
+    venue: 'ACM Conversational User Interfaces (CUI) Workshop',
     year: '2025',
-  },
-  {
-    title: 'From Data to Insight: A Practical Guide to Dashboards',
-    venue: 'IEEE Student Journal',
-    year: '2024',
-  },
-]
-
-const blogs = [
-  {
-    title: 'How I Structure My Side Projects for Fast Iteration',
-    date: 'June 2026',
-    excerpt: 'A quick breakdown of planning, documentation, and shipping MVPs without losing momentum.',
-  },
-  {
-    title: 'What I Learned During My First Internship',
-    date: 'May 2026',
-    excerpt: 'Lessons on ownership, feedback loops, and how to ask the right questions early.',
+    link: 'https://arxiv.org/abs/2507.22267',
   },
 ]
 
 function App() {
   return (
-    <div className="min-h-screen bg-[#efe1b5] text-[#1f1a14]">
-      <div className="mx-auto max-w-7xl border border-[#1f1a14] bg-[#f7edbf] shadow-[8px_8px_0_0_#1f1a14]">
+    <div className="min-h-screen bg-[#10081a] text-[#ede9fe]">
+      <div className="mx-auto max-w-7xl overflow-hidden rounded-2xl border border-[#c4b5fd] bg-[#1a1028] shadow-[8px_8px_0_0_#4c1d95]">
         <AppShell />
       </div>
     </div>
@@ -88,15 +99,15 @@ function AppShell() {
 
   return (
     <>
-      <header className="border-b border-[#1f1a14] bg-[#f4d06f]">
+      <header className="border-b border-[#c4b5fd] bg-[#2e1065]">
         <div className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <Link to="/" className="flex items-center gap-3">
-            <div className="flex h-12 w-12 items-center justify-center border border-[#1f1a14] bg-[#f8f1d0] text-sm font-bold uppercase">
-              AS
+            <div className="flex h-12 w-12 items-center justify-center rounded-lg border border-[#c4b5fd] bg-[#3b1c71] text-sm font-bold uppercase">
+              SK
             </div>
             <div>
               <p className="text-xs uppercase tracking-[0.3em]">Portfolio</p>
-              <h1 className="text-lg font-bold">Alex Stone</h1>
+              <h1 className="text-lg font-bold">Sajid Kamal</h1>
             </div>
           </Link>
 
@@ -107,10 +118,10 @@ function AppShell() {
                 <Link
                   key={item.path}
                   to={item.path}
-                  className={`rounded-sm border px-3 py-2 text-sm font-medium transition ${
+                  className={`rounded-lg border px-3 py-2 text-sm font-medium transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_0_16px_rgba(237,233,254,0.3)] ${
                     active
-                      ? 'border-[#1f1a14] bg-[#1f1a14] text-[#f7edbf]'
-                      : 'border-[#1f1a14] bg-[#f7edbf] hover:bg-[#efe1b5]'
+                      ? 'border-[#ede9fe] bg-[#c4b5fd] text-[#1a1028] hover:bg-[#ede9fe]'
+                      : 'border-[#c4b5fd] bg-[#24143b] text-[#ede9fe] hover:border-[#ede9fe] hover:bg-[#ede9fe] hover:text-[#1a1028]'
                   }`}
                 >
                   {item.name}
@@ -121,19 +132,18 @@ function AppShell() {
         </div>
       </header>
 
-      <main className="px-4 py-6 sm:px-6 sm:py-8">
+      <main key={location.pathname} className="page-transition px-4 py-6 sm:px-6 sm:py-8">
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/projects" element={<ProjectsPage />} />
           <Route path="/experience" element={<ExperiencePage />} />
           <Route path="/publications" element={<PublicationsPage />} />
-          <Route path="/blog" element={<BlogPage />} />
           <Route path="/contact" element={<ContactPage />} />
         </Routes>
       </main>
 
-      <footer className="border-t border-[#1f1a14] bg-[#f4d06f] px-4 py-4 text-center text-sm sm:px-6">
-        © 2026 Alex Stone · Built for internships & research opportunities
+      <footer className="border-t border-[#c4b5fd] bg-[#2e1065] px-4 py-4 text-center text-sm sm:px-6">
+        © 2026 Sajid Kamal 
       </footer>
     </>
   )
@@ -142,7 +152,7 @@ function AppShell() {
 function SectionTitle({ eyebrow, title }: { eyebrow: string; title: string }) {
   return (
     <div className="mb-6">
-      <p className="text-xs uppercase tracking-[0.4em] text-[#7a5b2e]">{eyebrow}</p>
+      <p className="text-xs uppercase tracking-[0.4em] text-[#c4b5fd]">{eyebrow}</p>
       <h2 className="mt-2 text-3xl font-bold">{title}</h2>
     </div>
   )
@@ -151,41 +161,41 @@ function SectionTitle({ eyebrow, title }: { eyebrow: string; title: string }) {
 function HomePage() {
   return (
     <div className="space-y-6">
-      <section className="grid gap-6 border border-[#1f1a14] bg-[#f8f1d0] p-6 md:grid-cols-[1.3fr_0.9fr] md:p-8">
+      <section className="grid gap-6 rounded-xl border border-[#c4b5fd] bg-[#24143b] p-6 md:grid-cols-[1.3fr_0.9fr] md:p-8">
         <div>
-          <p className="text-xs uppercase tracking-[0.5em] text-[#7a5b2e]">Aspiring software engineer</p>
+          <p className="text-xs uppercase tracking-[0.5em] text-[#c4b5fd]">Software engineer &amp; researcher</p>
           <h2 className="mt-3 text-4xl font-black uppercase leading-tight sm:text-5xl">
-            Building thoughtful tech for people.
+            Building reliable systems and thoughtful research.
           </h2>
-          <p className="mt-4 max-w-2xl text-base text-[#433a2b]">
-            I’m a computer science student interested in product engineering, data-driven design, and creating tools that make complex problems feel manageable.
+          <p className="mt-4 max-w-2xl text-base text-[#d8cef0]">
+            I am currently a graduate student at Pennsylvania State University. My research area is: Cybersecurity, Data Privacy, &amp; Machine Learning. I am currently looking for reearch and internship opportunities for the summer 2027.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
-            <Link to="/projects" className="rounded-sm border border-[#1f1a14] bg-[#1f1a14] px-5 py-3 text-sm font-semibold text-[#f7edbf]">
+            <Link to="/projects" className="rounded-lg border border-[#c4b5fd] bg-[#a855f7] px-5 py-3 text-sm font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 hover:border-[#ede9fe] hover:bg-[#ede9fe] hover:text-[#1a1028] hover:shadow-[0_0_18px_rgba(237,233,254,0.4)]">
               View Projects
             </Link>
-            <Link to="/contact" className="rounded-sm border border-[#1f1a14] px-5 py-3 text-sm font-semibold">
+            <Link to="/contact" className="rounded-lg border border-[#c4b5fd] px-5 py-3 text-sm font-semibold transition-all duration-200 hover:-translate-y-0.5 hover:border-[#ede9fe] hover:bg-[#ede9fe] hover:text-[#1a1028] hover:shadow-[0_0_18px_rgba(237,233,254,0.4)]">
               Contact Me
             </Link>
           </div>
         </div>
 
-        <div className="flex flex-col justify-between border border-[#1f1a14] bg-[#f4d06f] p-5">
+        <div className="flex flex-col justify-between rounded-xl border border-[#c4b5fd] bg-[#3b1c71] p-5">
           <div>
             <p className="text-xs uppercase tracking-[0.4em]">Currently</p>
-            <p className="mt-2 text-2xl font-bold">Open to 2026 internships</p>
+            <p className="mt-2 text-2xl font-bold">Seeking 2027 summer research &amp; internship opportunities</p>
           </div>
           <div className="mt-6 grid grid-cols-3 gap-3 text-center">
-            <div className="border border-[#1f1a14] bg-[#f7edbf] p-3">
-              <p className="text-2xl font-bold">3+</p>
+            <div className="rounded-lg border border-[#c4b5fd] bg-[#24143b] p-3">
+              <p className="text-2xl font-bold">4+</p>
               <p className="text-xs uppercase">Projects</p>
             </div>
-            <div className="border border-[#1f1a14] bg-[#f7edbf] p-3">
+            <div className="rounded-lg border border-[#c4b5fd] bg-[#24143b] p-3">
               <p className="text-2xl font-bold">2</p>
               <p className="text-xs uppercase">Internships</p>
             </div>
-            <div className="border border-[#1f1a14] bg-[#f7edbf] p-3">
-              <p className="text-2xl font-bold">5</p>
+            <div className="rounded-lg border border-[#c4b5fd] bg-[#24143b] p-3">
+              <p className="text-2xl font-bold">3</p>
               <p className="text-xs uppercase">Papers</p>
             </div>
           </div>
@@ -193,45 +203,49 @@ function HomePage() {
       </section>
 
       <section className="grid gap-6 md:grid-cols-[1.1fr_0.9fr]">
-        <div className="border border-[#1f1a14] bg-[#f8f1d0] p-6">
-          <SectionTitle eyebrow="About" title="What I care about" />
-          <p className="text-[#433a2b]">
-            I enjoy combining engineering, design, and communication to solve problems that have real impact. My work sits at the intersection of software development, analytics, and product thinking.
+        <div className="rounded-xl border border-[#c4b5fd] bg-[#24143b] p-6">
+          <SectionTitle eyebrow="About" title="What I work on" />
+          <p className="text-[#d8cef0]">
+            My work spans production software engineering, machine learning, and differential privacy. I&rsquo;ve shipped infrastructure at Amazon, built systems from scratch (a compiler, an operating system), and published research on LLMs and privacy. I care about writing correct, maintainable code and backing claims with real evaluation.
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
-            {['JavaScript', 'TypeScript', 'React', 'Python', 'UI/UX'].map((skill) => (
-              <span key={skill} className="border border-[#1f1a14] bg-[#f7edbf] px-3 py-1 text-sm">
+            {['Python', 'C/C++', 'Java', 'Kotlin', 'TypeScript', 'PyTorch', 'AWS'].map((skill) => (
+              <span key={skill} className="rounded-md border border-[#c4b5fd] bg-[#3b1c71] px-3 py-1 text-sm">
                 {skill}
               </span>
             ))}
           </div>
         </div>
 
-        <div className="border border-[#1f1a14] bg-[#f4d06f] p-6">
+        <div className="rounded-xl border border-[#c4b5fd] bg-[#3b1c71] p-6">
           <SectionTitle eyebrow="Highlights" title="Recent work" />
           <ul className="space-y-3 text-sm">
-            <li className="border-b border-[#1f1a14] pb-2">Built dashboards that improved stakeholder visibility</li>
-            <li className="border-b border-[#1f1a14] pb-2">Mentored peers through technical workshops and code reviews</li>
-            <li>Published research on human-centered AI systems</li>
+            <li> * Published research on LLMs and differential privacy</li>
           </ul>
         </div>
       </section>
 
-      <section className="border border-[#1f1a14] bg-[#f8f1d0] p-6">
+      <section className="rounded-xl border border-[#c4b5fd] bg-[#24143b] p-6">
         <SectionTitle eyebrow="Featured" title="Projects" />
-        <div className="grid gap-4 md:grid-cols-3">
+        <div className="grid gap-4 md:grid-cols-2">
           {featuredProjects.map((project) => (
-            <div key={project.title} className="border border-[#1f1a14] bg-[#f7edbf] p-4">
+            <a
+              key={project.title}
+              href={project.link}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="block rounded-lg border border-[#c4b5fd] bg-[#3b1c71] p-4 transition hover:bg-[#4c1d95]"
+            >
               <h3 className="font-semibold">{project.title}</h3>
-              <p className="mt-2 text-sm text-[#433a2b]">{project.summary}</p>
+              <p className="mt-2 text-sm text-[#d8cef0]">{project.summary}</p>
               <div className="mt-3 flex flex-wrap gap-2">
                 {project.tags.map((tag) => (
-                  <span key={tag} className="text-xs uppercase tracking-wide text-[#7a5b2e]">
+                  <span key={tag} className="text-xs uppercase tracking-wide text-[#c4b5fd]">
                     {tag}
                   </span>
                 ))}
               </div>
-            </div>
+            </a>
           ))}
         </div>
       </section>
@@ -245,17 +259,23 @@ function ProjectsPage() {
       <SectionTitle eyebrow="Work" title="Projects" />
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {featuredProjects.map((project) => (
-          <div key={project.title} className="border border-[#1f1a14] bg-[#f8f1d0] p-5">
+          <a
+            key={project.title}
+            href={project.link}
+            target="_blank"
+            rel="noreferrer"
+            className="block rounded-xl border border-[#c4b5fd] bg-[#24143b] p-5 transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#3b1c71] hover:shadow-[0_0_18px_rgba(237,233,254,0.35)]"
+          >
             <h3 className="text-xl font-bold">{project.title}</h3>
-            <p className="mt-2 text-sm text-[#433a2b]">{project.summary}</p>
+            <p className="mt-2 text-sm text-[#d8cef0]">{project.summary}</p>
             <div className="mt-4 flex flex-wrap gap-2">
               {project.tags.map((tag) => (
-                <span key={tag} className="border border-[#1f1a14] bg-[#f7edbf] px-2 py-1 text-xs uppercase">
+                <span key={tag} className="rounded-md border border-[#c4b5fd] bg-[#3b1c71] px-2 py-1 text-xs uppercase">
                   {tag}
                 </span>
               ))}
             </div>
-          </div>
+          </a>
         ))}
       </div>
     </div>
@@ -268,15 +288,15 @@ function ExperiencePage() {
       <SectionTitle eyebrow="Timeline" title="Experience" />
       <div className="space-y-4">
         {experiences.map((exp) => (
-          <div key={exp.role} className="border border-[#1f1a14] bg-[#f8f1d0] p-5">
+          <div key={exp.role + exp.period} className="rounded-xl border border-[#c4b5fd] bg-[#24143b] p-5">
             <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <h3 className="text-xl font-bold">{exp.role}</h3>
-                <p className="text-sm text-[#7a5b2e]">{exp.company}</p>
+                <p className="text-sm text-[#c4b5fd]">{exp.company}</p>
               </div>
               <p className="text-sm font-semibold">{exp.period}</p>
             </div>
-            <p className="mt-3 text-sm text-[#433a2b]">{exp.details}</p>
+            <p className="mt-3 text-sm text-[#d8cef0]">{exp.details}</p>
           </div>
         ))}
       </div>
@@ -290,30 +310,21 @@ function PublicationsPage() {
       <SectionTitle eyebrow="Research" title="Publications" />
       <div className="space-y-4">
         {publications.map((pub) => (
-          <div key={pub.title} className="border border-[#1f1a14] bg-[#f8f1d0] p-5">
+          <div key={pub.title} className="rounded-xl border border-[#c4b5fd] bg-[#24143b] p-5">
             <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
-              <h3 className="text-lg font-bold">{pub.title}</h3>
+              <h3 className="text-lg font-bold">
+                {pub.link ? (
+                  <a href={pub.link} target="_blank" rel="noopener noreferrer" className="underline decoration-[#c4b5fd] underline-offset-4 transition hover:text-[#ede9fe] hover:decoration-[#ede9fe]">
+                    {pub.title}
+                  </a>
+                ) : (
+                  pub.title
+                )}
+              </h3>
               <span className="text-sm font-semibold">{pub.year}</span>
             </div>
-            <p className="mt-2 text-sm text-[#7a5b2e]">{pub.venue}</p>
+            <p className="mt-2 text-sm text-[#c4b5fd]">{pub.venue}</p>
           </div>
-        ))}
-      </div>
-    </div>
-  )
-}
-
-function BlogPage() {
-  return (
-    <div className="space-y-6">
-      <SectionTitle eyebrow="Notes" title="Blog" />
-      <div className="grid gap-4 md:grid-cols-2">
-        {blogs.map((post) => (
-          <article key={post.title} className="border border-[#1f1a14] bg-[#f8f1d0] p-5">
-            <p className="text-xs uppercase tracking-[0.4em] text-[#7a5b2e]">{post.date}</p>
-            <h3 className="mt-2 text-xl font-bold">{post.title}</h3>
-            <p className="mt-2 text-sm text-[#433a2b]">{post.excerpt}</p>
-          </article>
         ))}
       </div>
     </div>
@@ -323,30 +334,30 @@ function BlogPage() {
 function ContactPage() {
   return (
     <div className="grid gap-6 md:grid-cols-[1fr_0.9fr]">
-      <div className="border border-[#1f1a14] bg-[#f8f1d0] p-6">
+      <div className="rounded-lg border border-[#c4b5fd] bg-[#24143b] p-6">
         <SectionTitle eyebrow="Reach out" title="Contact" />
         <ul className="space-y-3 text-sm">
-          <li><span className="font-semibold">Email:</span> alex.stone@email.com</li>
-          <li><span className="font-semibold">Phone:</span> +1 (555) 123-4567</li>
-          <li><span className="font-semibold">Location:</span> Seattle, WA</li>
+          <li><span className="font-semibold">Email:</span> sazidkamal71@gmail.com</li>
+          <li><span className="font-semibold">Phone:</span> +1 (610) 604-2020</li>
+          <li><span className="font-semibold">Location:</span> State College, PA</li>
         </ul>
       </div>
 
-      <div className="border border-[#1f1a14] bg-[#f4d06f] p-6">
+      <div className="rounded-xl border border-[#c4b5fd] bg-[#3b1c71] p-6">
         <SectionTitle eyebrow="Social" title="Links" />
         <div className="grid grid-cols-2 gap-3">
           {[
-            { label: 'GitHub', href: 'https://github.com' },
-            { label: 'LinkedIn', href: 'https://linkedin.com' },
-            { label: 'X / Twitter', href: 'https://x.com' },
-            { label: 'Email', href: 'mailto:alex.stone@email.com' },
+            { label: 'GitHub', href: 'https://github.com/skamal71' },
+            { label: 'LinkedIn', href: 'https://www.linkedin.com/in/sajidkamal/' },
+            { label: 'Portfolio', href: 'https://www.sajidkamal.com' },
+            { label: 'Email', href: 'mailto:sazidkamal71@gmail.com' },
           ].map((social) => (
             <a
               key={social.label}
               href={social.href}
               target="_blank"
-              rel="noreferrer"
-              className="border border-[#1f1a14] bg-[#f7edbf] px-4 py-3 text-center text-sm font-semibold"
+              rel="noopener noreferrer"
+              className="rounded-lg border border-[#c4b5fd] bg-[#24143b] px-4 py-3 text-center text-sm font-semibold transition-all duration-200 hover:-translate-y-0.5 hover:border-[#ede9fe] hover:bg-[#ede9fe] hover:text-[#1a1028] hover:shadow-[0_0_18px_rgba(237,233,254,0.4)]"
             >
               {social.label}
             </a>
