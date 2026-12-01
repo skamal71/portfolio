@@ -2,6 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, Route, Routes, useLocation } from 'react-router-dom'
 import portrait2 from './assets/picture.jpg'
 import resumePdf from './assets/palantir_ms_kamal_resume.pdf'
+import barcelonaPhoto from './assets/barcelona.jpg'
+import barcelonaPresentation from './assets/barcelona2.jpg'
+import barcelonaResearch from './assets/barcelona3.jpg'
 type WavePattern = {
   signature: string
   phase: number
@@ -632,10 +635,45 @@ function HomePage() {
         </div>
 
         <div className="rounded-xl border border-[#d7d3ca] bg-[#efede7] p-6">
-          <SectionTitle eyebrow="Highlights" title="Recent work" />
-          <ul className="space-y-3 text-sm">
-            <li> * Published research on LLMs and Differential Privacy</li>
-          </ul>
+          <SectionTitle eyebrow="Highlights" title="Recent Experience" />
+          <div className="flex items-start gap-3">
+            <figure className="w-1/3">
+              <img
+                src={barcelonaPhoto}
+                alt="ACM CHI 2026 welcome sign in Barcelona, Spain"
+                className="aspect-[9/16] w-full rounded-lg border border-[#d7d3ca] object-cover object-[center_32%]"
+              />
+              <figcaption className="mt-2 text-xs text-[#625f57]">
+                ACM CHI 2026 · Barcelona, Spain
+              </figcaption>
+            </figure>
+            <div className="w-1/3 space-y-3">
+              <figure>
+                <img
+                  src={barcelonaPresentation}
+                  alt="ScamPilot research presentation at ACM CHI 2026"
+                  className="aspect-[4/3] w-full rounded-lg border border-[#d7d3ca] object-cover"
+                />
+                <figcaption className="mt-2 text-xs text-[#625f57]">
+                  Presenting ScamPilot
+                </figcaption>
+              </figure>
+              <figure>
+                <img
+                  src={barcelonaResearch}
+                  alt="ScamPilot research team at ACM CHI 2026"
+                  className="aspect-[4/3] w-full rounded-lg border border-[#d7d3ca] object-cover"
+                />
+                <figcaption className="mt-2 text-xs text-[#625f57]">
+                  ScamPilot research team
+                </figcaption>
+              </figure>
+            </div>
+          </div>
+          <p className="mt-4 text-sm text-[#5f5c55]">
+            I recently attended ACM SIGCHI in Barcelona, Spain to present my research work in the
+            intersection of LLM and HCI.
+          </p>
         </div>
       </section>
 
@@ -783,7 +821,7 @@ function ContactPage() {
         <SectionTitle eyebrow="Reach out" title="Contact" />
         <ul className="space-y-3 text-sm">
           <li><span className="font-semibold">Email:</span> sazidkamal71@gmail.com</li>
-          <li><span className="font-semibold">Phone:</span> +1 (610) 604-2020</li>
+          <li><span className="font-semibold">Phone:</span> +1 (610) 604-XXXX</li>
           <li><span className="font-semibold">Location:</span> State College, PA</li>
         </ul>
       </div>
