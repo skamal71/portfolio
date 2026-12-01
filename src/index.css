@@ -6,8 +6,8 @@
   font-family: 'Inter', 'Segoe UI', sans-serif;
   line-height: 1.5;
   font-weight: 400;
-  color: #ede9fe;
-  background: #10081a;
+  color: #292821;
+  background: #f7f6f2;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -22,9 +22,7 @@ body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
-  background:
-    linear-gradient(rgba(16, 8, 26, 0.96), rgba(16, 8, 26, 0.96)),
-    radial-gradient(circle at top, rgba(168, 85, 247, 0.25), transparent 30%);
+  background: #f7f6f2;
 }
 
 #root {
@@ -69,7 +67,8 @@ body {
 .wave-redraw {
   position: relative;
   display: block;
-  width: 100%;
+  width: calc(100% + 2rem);
+  margin-inline: -1rem;
   height: 5rem;
   padding: 0;
   border: 0;
@@ -89,30 +88,34 @@ body {
     72px circle at
       var(--shine-x, -200px)
       calc(var(--shine-y, -200px) + 72px),
-    rgba(255, 255, 255, 0.28),
+    rgba(0, 0, 0, 0.2),
     transparent 75%
   );
   content: '';
-  opacity: 0;
+  opacity: var(--shine-opacity, 0);
   transition: opacity 180ms ease-out;
-}
-
-.wave-redraw:hover::before {
-  opacity: 1;
 }
 
 .wave-redraw:focus-visible {
   border-radius: 0.25rem;
-  outline: 2px solid #c4b5fd;
+  outline: 2px solid #716d64;
   outline-offset: 4px;
 }
 
 .wave-redraw svg {
   position: relative;
   display: block;
-  width: 100%;
+  width: 110%;
+  margin-left: -5%;
   height: 100%;
   animation: wave-enter 300ms ease-out both;
+}
+
+@media (min-width: 640px) {
+  .wave-redraw {
+    width: calc(100% + 3rem);
+    margin-inline: -1.5rem;
+  }
 }
 
 .wave-redraw path {
@@ -135,20 +138,20 @@ body {
   height: 1.5rem;
   align-items: center;
   justify-content: center;
-  border: 1px solid #8b75ad;
+  border: 1px solid #d1cdc3;
   border-radius: 0.25rem;
-  background: #24143b;
-  color: #ede9fe;
+  background: #efede7;
+  color: #292821;
   font-size: 0.75rem;
   line-height: 1;
 }
 
 .snake-control:hover {
-  background: #4c1d95;
+  background: #e3e0d9;
 }
 
 .snake-control:focus-visible {
-  outline: 2px solid #ede9fe;
+  outline: 2px solid #716d64;
   outline-offset: 2px;
 }
 

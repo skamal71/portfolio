@@ -31,16 +31,21 @@ function createWavePattern(): WavePattern {
   return pattern
 }
 
+function getWaveY(wave: WavePattern, progress: number, elapsedSeconds: number) {
+  return (
+    50 +
+    wave.amplitude *
+      Math.sin(progress * Math.PI * 2 * wave.frequency + wave.phase - elapsedSeconds * 2) +
+    wave.secondaryAmplitude *
+      Math.sin(progress * Math.PI * 4 + wave.secondaryPhase - elapsedSeconds * 1.2)
+  )
+}
+
 function getWavePath(wave: WavePattern, elapsedSeconds: number) {
   const points = Array.from({ length: 81 }, (_, pointIndex) => {
     const x = (pointIndex / 80) * 1000
     const progress = pointIndex / 80
-    const y =
-      50 +
-      wave.amplitude *
-        Math.sin(progress * Math.PI * 2 * wave.frequency + wave.phase - elapsedSeconds * 2) +
-      wave.secondaryAmplitude *
-        Math.sin(progress * Math.PI * 4 + wave.secondaryPhase - elapsedSeconds * 1.2)
+    const y = getWaveY(wave, progress, elapsedSeconds)
 
     return `${pointIndex === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${y.toFixed(2)}`
   })
@@ -48,19 +53,93 @@ function getWavePath(wave: WavePattern, elapsedSeconds: number) {
   return points.join(' ')
 }
 
+type CursorPosition = { x: number; y: number }
+
+function getDistanceToSegment(
+  point: CursorPosition,
+  start: CursorPosition,
+  end: CursorPosition,
+) {
+  const deltaX = end.x - start.x
+  const deltaY = end.y - start.y
+  const lengthSquared = deltaX * deltaX + deltaY * deltaY
+  const projection =
+    lengthSquared === 0
+      ? 0
+      : Math.max(
+          0,
+          Math.min(1, ((point.x - start.x) * deltaX + (point.y - start.y) * deltaY) / lengthSquared),
+        )
+  const nearestX = start.x + projection * deltaX
+  const nearestY = start.y + projection * deltaY
+
+  return Math.hypot(point.x - nearestX, point.y - nearestY)
+}
+
+function updateWaveGlow(
+  button: HTMLButtonElement,
+  svg: SVGSVGElement,
+  wave: WavePattern,
+  elapsedSeconds: number,
+  cursor: CursorPosition,
+) {
+  const svgBounds = svg.getBoundingClientRect()
+  if (svgBounds.width === 0 || svgBounds.height === 0) return
+
+  const cursorPoint = {
+    x: cursor.x - svgBounds.left,
+    y: cursor.y - svgBounds.top,
+  }
+  const progress = Math.max(0, Math.min(1, cursorPoint.x / svgBounds.width))
+  const currentSegment = Math.min(79, Math.floor(progress * 80))
+  let closestDistance = Number.POSITIVE_INFINITY
+
+  for (
+    let segment = Math.max(0, currentSegment - 2);
+    segment <= Math.min(79, currentSegment + 2);
+    segment += 1
+  ) {
+    const startProgress = segment / 80
+    const endProgress = (segment + 1) / 80
+    const start = {
+      x: startProgress * svgBounds.width,
+      y: (getWaveY(wave, startProgress, elapsedSeconds) / 100) * svgBounds.height,
+    }
+    const end = {
+      x: endProgress * svgBounds.width,
+      y: (getWaveY(wave, endProgress, elapsedSeconds) / 100) * svgBounds.height,
+    }
+    closestDistance = Math.min(closestDistance, getDistanceToSegment(cursorPoint, start, end))
+  }
+
+  const buttonBounds = button.getBoundingClientRect()
+  button.style.setProperty('--shine-x', `${cursor.x - buttonBounds.left}px`)
+  button.style.setProperty('--shine-y', `${cursor.y - buttonBounds.top}px`)
+  button.style.setProperty('--shine-opacity', closestDistance <= 14 ? '1' : '0')
+}
+
 function InteractiveWave() {
   const [wave, setWave] = useState(createWavePattern)
   const pathRef = useRef<SVGPathElement>(null)
+  const buttonRef = useRef<HTMLButtonElement>(null)
+  const svgRef = useRef<SVGSVGElement>(null)
+  const cursorRef = useRef<CursorPosition | null>(null)
 
   useEffect(() => {
     const path = pathRef.current
-    if (!path || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const button = buttonRef.current
+    const svg = svgRef.current
+    if (!path || !button || !svg || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
     let frameId = 0
     let startTime: number | undefined
     const animate = (timestamp: number) => {
       startTime ??= timestamp
-      path.setAttribute('d', getWavePath(wave, (timestamp - startTime) / 1000))
+      const elapsedSeconds = (timestamp - startTime) / 1000
+      path.setAttribute('d', getWavePath(wave, elapsedSeconds))
+      if (cursorRef.current) {
+        updateWaveGlow(button, svg, wave, elapsedSeconds, cursorRef.current)
+      }
       frameId = window.requestAnimationFrame(animate)
     }
 
@@ -71,17 +150,25 @@ function InteractiveWave() {
   return (
     <button
       type="button"
+      ref={buttonRef}
       className="wave-redraw"
       aria-label="Draw a new wave pattern"
-      title="Click to draw a new wave"
+      //title="Click to draw a new wave"
       onClick={() => setWave(createWavePattern())}
       onPointerMove={(event) => {
-        const bounds = event.currentTarget.getBoundingClientRect()
-        event.currentTarget.style.setProperty('--shine-x', `${event.clientX - bounds.left}px`)
-        event.currentTarget.style.setProperty('--shine-y', `${event.clientY - bounds.top}px`)
+        const cursor = { x: event.clientX, y: event.clientY }
+        cursorRef.current = cursor
+        if (svgRef.current) {
+          updateWaveGlow(event.currentTarget, svgRef.current, wave, 0, cursor)
+        }
+      }}
+      onPointerLeave={(event) => {
+        cursorRef.current = null
+        event.currentTarget.style.setProperty('--shine-opacity', '0')
       }}
     >
       <svg
+        ref={svgRef}
         key={wave.signature}
         viewBox="0 0 1000 100"
         preserveAspectRatio="none"
@@ -208,17 +295,17 @@ function SnakeGame() {
   }[status]
 
   return (
-    <section className="mt-5 w-full rounded-lg border border-[#8b75ad] bg-[#1a1028]/80 p-3">
+    <section className="mt-5 w-full rounded-lg border border-[#d1cdc3] bg-[#ffffff]/80 p-3">
       <div className="flex items-center justify-between">
         <div>
-          <p className="text-[0.65rem] uppercase tracking-[0.25em] text-[#c4b5fd]">Mini arcade</p>
+          <p className="text-[0.65rem] uppercase tracking-[0.25em] text-[#625f57]">Mini arcade</p>
           <h3 className="text-sm font-bold">Snake</h3>
         </div>
         <p className="text-sm font-semibold">Score: {score}</p>
       </div>
 
       <div
-        className="mt-3 grid aspect-[5/2] gap-0.5 rounded-md border border-[#8b75ad] bg-[#10081a] p-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#c4b5fd]"
+        className="mt-3 grid aspect-[5/2] gap-0.5 rounded-md border border-[#d1cdc3] bg-[#f2f0ea] p-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#716d64]"
         role="group"
         aria-label="Snake game board"
         aria-describedby="snake-instructions"
@@ -246,12 +333,12 @@ function SnakeGame() {
               aria-hidden="true"
               className={`rounded-[2px] ${
                 snakeIndex === 0
-                  ? 'bg-white shadow-[0_0_8px_rgba(255,255,255,0.8)]'
+                  ? 'bg-[#4b4841] shadow-[0_0_8px_rgba(75,72,65,0.35)]'
                   : snakeIndex > 0
-                    ? 'bg-[#a855f7]'
+                    ? 'bg-[#aaa69c]'
                     : isFood
-                      ? 'rounded-full bg-[#f472b6] shadow-[0_0_8px_rgba(244,114,182,0.8)]'
-                      : 'bg-[#2e2140]'
+                      ? 'rounded-full bg-[#4a4741] shadow-[0_0_8px_rgba(74,71,65,0.4)]'
+                      : 'bg-[#e7e4dd]'
               }`}
             />
           )
@@ -263,19 +350,19 @@ function SnakeGame() {
         Avoid the walls and your own tail.
       </p>
       <div className="mt-3 flex items-center justify-between gap-3">
-        <p className="text-xs text-[#d8cef0]" aria-live="polite">
+        <p className="text-xs text-[#5f5c55]" aria-live="polite">
           {statusText}
         </p>
         <button
           type="button"
           onClick={startGame}
-          className="rounded-md border border-[#c4b5fd] bg-[#3b1c71] px-3 py-1.5 text-xs font-semibold transition-colors hover:bg-[#4c1d95] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#ede9fe]"
+          className="rounded-md border border-[#d7d3ca] bg-[#efede7] px-3 py-1.5 text-xs font-semibold transition-colors hover:bg-[#e3e0d9] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#716d64]"
         >
           {status === 'ready' ? 'Start game' : status === 'playing' ? 'Restart' : 'Play again'}
         </button>
       </div>
       <div className="mt-2 flex items-center justify-between">
-        <span className="text-xs text-[#a99bb8]">Arrow keys or touch</span>
+        <span className="text-xs text-[#77736a]">Arrow keys or touch</span>
         <div className="grid grid-cols-3 gap-1" aria-label="Touch controls">
           <span />
           <button
@@ -358,6 +445,13 @@ const featuredProjects = [
 
 const experiences = [
   {
+    role: 'Technical Lead / Research Assistant',
+    company: 'Collective Resilience Lab, Swarthmore College',
+    period: 'May 2025 – Dec 2025',
+    details:
+      'Built TargetPractice, a full-stack LLM platform simulating adversarial scam conversations, and ran a 150-participant study showing statistically significant gains in scam recognition (p < .05). Work produced two papers (ACM CUI 2025, ACM CHI 2026).',
+  },
+  {
     role: 'Software Development Engineering Intern',
     company: 'Amazon.com Services LLC — Payments Organization',
     period: 'May 2024 – Aug 2024',
@@ -371,13 +465,7 @@ const experiences = [
     details:
       'Corrected authorization processing for 385,000+ transactions by fixing zip-code formatting defects across the legacy and PSXT Amex plugins. Built callback-URI handling and a FORCE_APPROVE path during the plugin migration from legacy PCES to PSXT.',
   },
-  {
-    role: 'Technical Lead / Research Assistant',
-    company: 'Collective Resilience Lab, Swarthmore College',
-    period: 'May 2025 – Dec 2025',
-    details:
-      'Built TargetPractice, a full-stack LLM platform simulating adversarial scam conversations, and ran a 150-participant study showing statistically significant gains in scam recognition (p < .05). Work produced two papers (ACM CUI 2025, ACM CHI 2026).',
-  },
+  
 ]
 
 const publications = [
@@ -403,7 +491,7 @@ const publications = [
 
 function App() {
   return (
-    <div className="min-h-screen bg-[#1a1028] text-[#ede9fe]">
+    <div className="min-h-screen bg-[#f7f6f2] text-[#292821]">
       <AppShell />
     </div>
   )
@@ -414,10 +502,10 @@ function AppShell() {
 
   return (
     <>
-      <header className="border-b border-[#c4b5fd] bg-[#2e1065]">
+      <header className="border-b border-[#d7d3ca] bg-[#efeee9]">
         <div className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <Link to="/" className="flex items-center gap-3">
-            <div className="flex h-12 w-12 items-center justify-center rounded-lg border border-[#c4b5fd] bg-[#3b1c71] text-sm font-bold uppercase">
+            <div className="flex h-12 w-12 items-center justify-center rounded-lg border border-[#d7d3ca] bg-[#efede7] text-sm font-bold uppercase">
               SK
             </div>
             <div>
@@ -433,10 +521,10 @@ function AppShell() {
                 <Link
                   key={item.path}
                   to={item.path}
-                  className={`rounded-lg border px-3 py-2 text-sm font-medium transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_0_16px_rgba(237,233,254,0.3)] ${
+                  className={`rounded-lg border px-3 py-2 text-sm font-medium transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_0_16px_rgba(41,40,33,0.1)] ${
                     active
-                      ? 'border-[#ede9fe] bg-[#c4b5fd] text-[#1a1028] hover:bg-[#ede9fe]'
-                      : 'border-[#c4b5fd] bg-[#24143b] text-[#ede9fe] hover:border-[#ede9fe] hover:bg-[#ede9fe] hover:text-[#1a1028]'
+                      ? 'border-[#b8b4aa] bg-[#e8e5de] text-[#292821] hover:bg-[#ffffff]'
+                      : 'border-[#d7d3ca] bg-[#fbfaf7] text-[#292821] hover:border-[#b8b4aa] hover:bg-[#ffffff] hover:text-[#292821]'
                   }`}
                 >
                   {item.name}
@@ -457,7 +545,7 @@ function AppShell() {
         </Routes>
       </main>
 
-      <footer className="border-t border-[#c4b5fd] bg-[#2e1065] px-4 py-4 text-center text-sm sm:px-6">
+      <footer className="border-t border-[#d7d3ca] bg-[#efeee9] px-4 py-4 text-center text-sm sm:px-6">
         © 2026 Sajid Kamal 
       </footer>
     </>
@@ -467,7 +555,7 @@ function AppShell() {
 function SectionTitle({ eyebrow, title }: { eyebrow: string; title: string }) {
   return (
     <div className="mb-6">
-      <p className="text-xs uppercase tracking-[0.4em] text-[#c4b5fd]">{eyebrow}</p>
+      <p className="text-xs uppercase tracking-[0.4em] text-[#625f57]">{eyebrow}</p>
       <h2 className="mt-2 text-3xl font-bold">{title}</h2>
     </div>
   )
@@ -476,28 +564,28 @@ function SectionTitle({ eyebrow, title }: { eyebrow: string; title: string }) {
 function HomePage() {
   return (
     <div className="space-y-6">
-      <section className="grid gap-6 rounded-xl border border-[#c4b5fd] bg-[#24143b] p-6 md:grid-cols-[1.3fr_0.9fr] md:p-8">
+      <section className="grid gap-6 rounded-xl border border-[#d7d3ca] bg-[#fbfaf7] p-6 md:grid-cols-[1.3fr_0.9fr] md:p-8">
         <div>
-          <p className="text-xs uppercase tracking-[0.5em] text-[#c4b5fd]">Software engineer &amp; researcher</p>
+          <p className="text-xs uppercase tracking-[0.5em] text-[#625f57]">Software engineer &amp; researcher</p>
           <h2 className="mt-3 text-4xl font-black uppercase leading-tight sm:text-5xl">
             Building reliable systems and thoughtful research.
           </h2>
-          <p className="mt-4 max-w-2xl text-base text-[#d8cef0]">
+          <p className="mt-4 max-w-2xl text-base text-[#5f5c55]">
             I am currently a graduate student at Pennsylvania State University. My research area is: Cybersecurity, Data Privacy, &amp; Machine Learning. I am currently looking for research and internship opportunities for the summer 2027.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
-            <Link to="/projects" className="rounded-lg border border-[#c4b5fd] bg-[#a855f7] px-5 py-3 text-sm font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 hover:border-[#ede9fe] hover:bg-[#ede9fe] hover:text-[#1a1028] hover:shadow-[0_0_18px_rgba(237,233,254,0.4)]">
+            <Link to="/projects" className="rounded-lg border border-[#d7d3ca] bg-[#e8e5de] px-5 py-3 text-sm font-semibold text-[#292821] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#b8b4aa] hover:bg-[#ffffff] hover:text-[#292821] hover:shadow-[0_0_18px_rgba(41,40,33,0.12)]">
               View Projects
             </Link>
-            <Link to="/contact" className="rounded-lg border border-[#c4b5fd] px-5 py-3 text-sm font-semibold transition-all duration-200 hover:-translate-y-0.5 hover:border-[#ede9fe] hover:bg-[#ede9fe] hover:text-[#1a1028] hover:shadow-[0_0_18px_rgba(237,233,254,0.4)]">
+            <Link to="/contact" className="rounded-lg border border-[#d7d3ca] px-5 py-3 text-sm font-semibold transition-all duration-200 hover:-translate-y-0.5 hover:border-[#b8b4aa] hover:bg-[#ffffff] hover:text-[#292821] hover:shadow-[0_0_18px_rgba(41,40,33,0.12)]">
               Contact Me
             </Link>
           </div>
           <SnakeGame />
         </div>
 
-        <div className="flex flex-col justify-between rounded-xl border border-[#c4b5fd] bg-[#3b1c71] p-5">
-          <figure className="portrait-frame mx-auto mb-5 aspect-square w-full max-w-64 overflow-hidden border border-[#c4b5fd]">
+        <div className="flex flex-col justify-between rounded-xl border border-[#d7d3ca] bg-[#efede7] p-5">
+          <figure className="portrait-frame mx-auto mb-5 aspect-square w-full max-w-64 overflow-hidden border border-[#d7d3ca]">
             <img
               src={portrait2}
               alt="Sajid Kamal"
@@ -509,15 +597,15 @@ function HomePage() {
             <p className="mt-2 text-2xl font-bold">Seeking 2027 summer research &amp; internship opportunities</p>
           </div>
           <div className="mt-6 grid grid-cols-3 gap-3 text-center">
-            <div className="rounded-lg border border-[#c4b5fd] bg-[#24143b] p-3">
+            <div className="rounded-lg border border-[#d7d3ca] bg-[#fbfaf7] p-3">
               <p className="text-2xl font-bold">4+</p>
               <p className="text-xs uppercase">Projects</p>
             </div>
-            <div className="rounded-lg border border-[#c4b5fd] bg-[#24143b] p-3">
+            <div className="rounded-lg border border-[#d7d3ca] bg-[#fbfaf7] p-3">
               <p className="text-2xl font-bold">2</p>
               <p className="text-xs uppercase">Internships</p>
             </div>
-            <div className="rounded-lg border border-[#c4b5fd] bg-[#24143b] p-3">
+            <div className="rounded-lg border border-[#d7d3ca] bg-[#fbfaf7] p-3">
               <p className="text-2xl font-bold">3</p>
               <p className="text-xs uppercase">Papers</p>
             </div>
@@ -528,21 +616,21 @@ function HomePage() {
       <InteractiveWave />
 
       <section className="grid gap-6 md:grid-cols-[1.1fr_0.9fr]">
-        <div className="rounded-xl border border-[#c4b5fd] bg-[#24143b] p-6">
+        <div className="rounded-xl border border-[#d7d3ca] bg-[#fbfaf7] p-6">
           <SectionTitle eyebrow="About" title="What I work on" />
-          <p className="text-[#d8cef0]">
+          <p className="text-[#5f5c55]">
             My work spans production software engineering, machine learning, and differential privacy. I&rsquo;ve shipped infrastructure at Amazon, built systems from scratch (a compiler, an operating system), and published research on LLMs and privacy. I care about writing correct, maintainable code and backing claims with real evaluation.
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
             {['Python', 'C/C++', 'Java', 'Kotlin', 'TypeScript', 'PyTorch', 'AWS'].map((skill) => (
-              <span key={skill} className="rounded-md border border-[#c4b5fd] bg-[#3b1c71] px-3 py-1 text-sm">
+              <span key={skill} className="rounded-md border border-[#d7d3ca] bg-[#efede7] px-3 py-1 text-sm">
                 {skill}
               </span>
             ))}
           </div>
         </div>
 
-        <div className="rounded-xl border border-[#c4b5fd] bg-[#3b1c71] p-6">
+        <div className="rounded-xl border border-[#d7d3ca] bg-[#efede7] p-6">
           <SectionTitle eyebrow="Highlights" title="Recent work" />
           <ul className="space-y-3 text-sm">
             <li> * Published research on LLMs and Differential Privacy</li>
@@ -550,7 +638,7 @@ function HomePage() {
         </div>
       </section>
 
-      <section className="rounded-xl border border-[#c4b5fd] bg-[#24143b] p-6">
+      <section className="rounded-xl border border-[#d7d3ca] bg-[#fbfaf7] p-6">
         <SectionTitle eyebrow="Featured" title="Projects" />
         <div className="grid gap-4 md:grid-cols-2">
           {featuredProjects.map((project) => (
@@ -559,13 +647,13 @@ function HomePage() {
               href={project.link}
               target="_blank"
               rel="noopener noreferrer"
-              className="block rounded-lg border border-[#c4b5fd] bg-[#3b1c71] p-4 transition hover:bg-[#4c1d95]"
+              className="block rounded-lg border border-[#d7d3ca] bg-[#efede7] p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#b8b4aa] hover:bg-[#ffffff] hover:shadow-[0_0_18px_rgba(41,40,33,0.12)]"
             >
               <h3 className="font-semibold">{project.title}</h3>
-              <p className="mt-2 text-sm text-[#d8cef0]">{project.summary}</p>
+              <p className="mt-2 text-sm text-[#5f5c55]">{project.summary}</p>
               <div className="mt-3 flex flex-wrap gap-2">
                 {project.tags.map((tag) => (
-                  <span key={tag} className="text-xs uppercase tracking-wide text-[#c4b5fd]">
+                  <span key={tag} className="text-xs uppercase tracking-wide text-[#625f57]">
                     {tag}
                   </span>
                 ))}
@@ -589,13 +677,13 @@ function ProjectsPage() {
             href={project.link}
             target="_blank"
             rel="noreferrer"
-            className="block rounded-xl border border-[#c4b5fd] bg-[#24143b] p-5 transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#3b1c71] hover:shadow-[0_0_18px_rgba(237,233,254,0.35)]"
+            className="block rounded-xl border border-[#d7d3ca] bg-[#fbfaf7] p-5 transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#efede7] hover:shadow-[0_0_18px_rgba(41,40,33,0.12)]"
           >
             <h3 className="text-xl font-bold">{project.title}</h3>
-            <p className="mt-2 text-sm text-[#d8cef0]">{project.summary}</p>
+            <p className="mt-2 text-sm text-[#5f5c55]">{project.summary}</p>
             <div className="mt-4 flex flex-wrap gap-2">
               {project.tags.map((tag) => (
-                <span key={tag} className="rounded-md border border-[#c4b5fd] bg-[#3b1c71] px-2 py-1 text-xs uppercase">
+                <span key={tag} className="rounded-md border border-[#d7d3ca] bg-[#efede7] px-2 py-1 text-xs uppercase">
                   {tag}
                 </span>
               ))}
@@ -613,15 +701,15 @@ function ExperiencePage() {
       <SectionTitle eyebrow="Timeline" title="Experience" />
       <div className="space-y-4">
         {experiences.map((exp) => (
-          <div key={exp.role + exp.period} className="rounded-xl border border-[#c4b5fd] bg-[#24143b] p-5">
+          <div key={exp.role + exp.period} className="rounded-xl border border-[#d7d3ca] bg-[#fbfaf7] p-5">
             <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <h3 className="text-xl font-bold">{exp.role}</h3>
-                <p className="text-sm text-[#c4b5fd]">{exp.company}</p>
+                <p className="text-sm text-[#625f57]">{exp.company}</p>
               </div>
               <p className="text-sm font-semibold">{exp.period}</p>
             </div>
-            <p className="mt-3 text-sm text-[#d8cef0]">{exp.details}</p>
+            <p className="mt-3 text-sm text-[#5f5c55]">{exp.details}</p>
           </div>
         ))}
       </div>
@@ -635,11 +723,11 @@ function PublicationsPage() {
       <SectionTitle eyebrow="Research" title="Publications" />
       <div className="space-y-4">
         {publications.map((pub) => (
-          <div key={pub.title} className="rounded-xl border border-[#c4b5fd] bg-[#24143b] p-5">
+          <div key={pub.title} className="rounded-xl border border-[#d7d3ca] bg-[#fbfaf7] p-5">
             <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
               <h3 className="text-lg font-bold">
                 {pub.link ? (
-                  <a href={pub.link} target="_blank" rel="noopener noreferrer" className="underline decoration-[#c4b5fd] underline-offset-4 transition hover:text-[#ede9fe] hover:decoration-[#ede9fe]">
+                  <a href={pub.link} target="_blank" rel="noopener noreferrer" className="underline decoration-[#b8b4aa] underline-offset-4 transition hover:text-[#292821] hover:decoration-[#292821]">
                     {pub.title}
                   </a>
                 ) : (
@@ -648,7 +736,7 @@ function PublicationsPage() {
               </h3>
               <span className="text-sm font-semibold">{pub.year}</span>
             </div>
-            <p className="mt-2 text-sm text-[#c4b5fd]">{pub.venue}</p>
+            <p className="mt-2 text-sm text-[#625f57]">{pub.venue}</p>
           </div>
         ))}
       </div>
@@ -659,7 +747,7 @@ function PublicationsPage() {
 function ContactPage() {
   return (
     <div className="grid gap-6 md:grid-cols-[1fr_0.9fr]">
-      <div className="rounded-lg border border-[#c4b5fd] bg-[#24143b] p-6">
+      <div className="rounded-lg border border-[#d7d3ca] bg-[#fbfaf7] p-6">
         <SectionTitle eyebrow="Reach out" title="Contact" />
         <ul className="space-y-3 text-sm">
           <li><span className="font-semibold">Email:</span> sazidkamal71@gmail.com</li>
@@ -668,7 +756,7 @@ function ContactPage() {
         </ul>
       </div>
 
-      <div className="rounded-xl border border-[#c4b5fd] bg-[#3b1c71] p-6">
+      <div className="rounded-xl border border-[#d7d3ca] bg-[#efede7] p-6">
         <SectionTitle eyebrow="Social" title="Links" />
         <div className="grid grid-cols-2 gap-3">
           {[
@@ -682,7 +770,7 @@ function ContactPage() {
               href={social.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="rounded-lg border border-[#c4b5fd] bg-[#24143b] px-4 py-3 text-center text-sm font-semibold transition-all duration-200 hover:-translate-y-0.5 hover:border-[#ede9fe] hover:bg-[#ede9fe] hover:text-[#1a1028] hover:shadow-[0_0_18px_rgba(237,233,254,0.4)]"
+              className="rounded-lg border border-[#d7d3ca] bg-[#fbfaf7] px-4 py-3 text-center text-sm font-semibold transition-all duration-200 hover:-translate-y-0.5 hover:border-[#b8b4aa] hover:bg-[#ffffff] hover:text-[#292821] hover:shadow-[0_0_18px_rgba(41,40,33,0.12)]"
             >
               {social.label}
             </a>
