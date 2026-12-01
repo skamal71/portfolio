@@ -640,55 +640,55 @@ function HomePage() {
 
       <section className="rounded-xl border border-[#d7d3ca] bg-[#fbfaf7] p-6">
         <SectionTitle eyebrow="Featured" title="Projects & Publications" />
-        <h3 className="mb-3 text-xl font-semibold">Projects</h3>
+        <h3 className="mb-3 text-xl font-semibold">Publications</h3>
         <div className="grid gap-4 md:grid-cols-2">
-          {featuredProjects.map((project) => (
-            <a
-              key={project.title}
-              href={project.link}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="block rounded-lg border border-[#d7d3ca] bg-[#efede7] p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#b8b4aa] hover:bg-[#ffffff] hover:shadow-[0_0_18px_rgba(41,40,33,0.12)]"
+          {publications.map((publication) => (
+            <article
+              key={publication.title}
+              className="rounded-lg border border-[#d7d3ca] bg-[#efede7] p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#b8b4aa] hover:bg-[#ffffff] hover:shadow-[0_0_18px_rgba(41,40,33,0.12)]"
             >
-              <h3 className="font-semibold">{project.title}</h3>
-              <p className="mt-2 text-sm text-[#5f5c55]">{project.summary}</p>
-              <div className="mt-3 flex flex-wrap gap-2">
-                {project.tags.map((tag) => (
-                  <span key={tag} className="text-xs uppercase tracking-wide text-[#625f57]">
-                    {tag}
-                  </span>
-                ))}
+              <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between">
+                <h4 className="font-semibold">
+                  {publication.link ? (
+                    <a
+                      href={publication.link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="underline decoration-[#b8b4aa] underline-offset-4 hover:decoration-[#292821]"
+                    >
+                      {publication.title}
+                    </a>
+                  ) : (
+                    publication.title
+                  )}
+                </h4>
+                <span className="text-sm font-semibold text-[#625f57]">{publication.year}</span>
               </div>
-            </a>
+              <p className="mt-2 text-sm text-[#5f5c55]">{publication.venue}</p>
+            </article>
           ))}
         </div>
         <div className="mt-8">
-          <h3 className="mb-3 text-xl font-semibold">Publications</h3>
+          <h3 className="mb-3 text-xl font-semibold">Projects</h3>
           <div className="grid gap-4 md:grid-cols-2">
-            {publications.map((publication) => (
-              <article
-                key={publication.title}
-                className="rounded-lg border border-[#d7d3ca] bg-[#efede7] p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#b8b4aa] hover:bg-[#ffffff] hover:shadow-[0_0_18px_rgba(41,40,33,0.12)]"
+            {featuredProjects.map((project) => (
+              <a
+                key={project.title}
+                href={project.link}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="block rounded-lg border border-[#d7d3ca] bg-[#efede7] p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#b8b4aa] hover:bg-[#ffffff] hover:shadow-[0_0_18px_rgba(41,40,33,0.12)]"
               >
-                <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between">
-                  <h4 className="font-semibold">
-                    {publication.link ? (
-                      <a
-                        href={publication.link}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="underline decoration-[#b8b4aa] underline-offset-4 hover:decoration-[#292821]"
-                      >
-                        {publication.title}
-                      </a>
-                    ) : (
-                      publication.title
-                    )}
-                  </h4>
-                  <span className="text-sm font-semibold text-[#625f57]">{publication.year}</span>
+                <h3 className="font-semibold">{project.title}</h3>
+                <p className="mt-2 text-sm text-[#5f5c55]">{project.summary}</p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {project.tags.map((tag) => (
+                    <span key={tag} className="text-xs uppercase tracking-wide text-[#625f57]">
+                      {tag}
+                    </span>
+                  ))}
                 </div>
-                <p className="mt-2 text-sm text-[#5f5c55]">{publication.venue}</p>
-              </article>
+              </a>
             ))}
           </div>
         </div>
