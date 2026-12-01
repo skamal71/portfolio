@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, Route, Routes, useLocation } from 'react-router-dom'
 import portrait2 from './assets/picture.jpg'
+import resumePdf from './assets/palantir_ms_kamal_resume.pdf'
 type WavePattern = {
   signature: string
   phase: number
@@ -806,6 +807,21 @@ function ContactPage() {
               {social.label}
             </a>
           ))}
+        </div>
+      </div>
+
+      <div className="rounded-xl border border-[#d7d3ca] bg-[#fbfaf7] p-6 md:col-span-2">
+        <SectionTitle eyebrow="CV" title="Curriculum Vitae" />
+        <p className="-mt-2 mb-4 text-sm text-[#5f5c55]">View or download my CV as a PDF.</p>
+        <div className="flex flex-wrap gap-3">
+          <a
+            href={resumePdf}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="rounded-lg border border-[#d7d3ca] bg-[#efede7] px-4 py-3 text-sm font-semibold transition-all duration-200 hover:-translate-y-0.5 hover:border-[#b8b4aa] hover:bg-[#ffffff] hover:shadow-[0_0_18px_rgba(41,40,33,0.12)]"
+          >
+            View CV
+          </a>
         </div>
       </div>
     </div>
