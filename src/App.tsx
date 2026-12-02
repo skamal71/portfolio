@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, Route, Routes, useLocation } from 'react-router-dom'
+import ironmanLogo from './assets/ironman.jpg'
 import portrait2 from './assets/picture.jpg'
 import resumePdf from './assets/palantir_ms_kamal_resume.pdf'
 import barcelonaPhoto from './assets/barcelona.jpg'
@@ -524,12 +525,13 @@ function AppShell({
       <header className="border-b border-[color:var(--border-color)] bg-[color:var(--surface-header)]">
         <div className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <Link to="/" className="flex items-center gap-3">
-            <div className="flex h-12 w-12 items-center justify-center rounded-lg border border-[color:var(--border-color)] bg-[color:var(--surface-raised)] text-sm font-bold uppercase">
-              SK
-            </div>
+            <img
+              src={ironmanLogo}
+              alt=""
+              className="h-12 w-12 rounded-lg border border-[color:var(--border-color)] bg-white object-contain"
+            />
             <div>
-              <p className="text-xs uppercase tracking-[0.3em]">Portfolio</p>
-              <h1 className="text-lg font-bold">Sajid Kamal</h1>
+              <h1 className="text-xs uppercase tracking-[0.3em]">SAJID KAMAL</h1>
             </div>
           </Link>
 
@@ -586,7 +588,7 @@ function AppShell({
       </main>
 
       <footer className="border-t border-[color:var(--border-color)] bg-[color:var(--surface-header)] px-4 py-4 text-center text-sm sm:px-6">
-        © 2026 Sajid Kamal 
+        © Sajid Kamal. Last Updated December 1, 2026
       </footer>
     </>
   )
