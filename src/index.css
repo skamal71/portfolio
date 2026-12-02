@@ -6,23 +6,87 @@
   font-family: 'Inter', 'Segoe UI', sans-serif;
   line-height: 1.5;
   font-weight: 400;
-  color: #292821;
-  background: #f7f6f2;
+  color-scheme: light;
+  --page-bg: #f7f6f2;
+  --surface: #fbfaf7;
+  --surface-raised: #efede7;
+  --surface-header: #efeee9;
+  --surface-hover: #ffffff;
+  --surface-selected: #e8e5de;
+  --surface-hover-muted: #e3e0d9;
+  --board-bg: #f2f0ea;
+  --text-primary: #292821;
+  --text-secondary: #5f5c55;
+  --text-muted: #77736a;
+  --border-color: #d7d3ca;
+  --border-strong: #b8b4aa;
+  --focus-color: #716d64;
+  --nav-hover-shadow: 0 0 16px rgba(41, 40, 33, 0.1);
+  --card-hover-shadow: 0 0 18px rgba(41, 40, 33, 0.12);
+  --cursor-glow: rgba(0, 0, 0, 0.2);
+  --wave-core-glow: rgba(255, 255, 255, 0.75);
+  --wave-drop-shadow: rgba(0, 0, 0, 0.8);
+  --snake-head: #4b4841;
+  --snake-head-glow: rgba(75, 72, 65, 0.35);
+  --snake-body: #aaa69c;
+  --snake-food: #4a4741;
+  --snake-food-glow: rgba(74, 71, 65, 0.4);
+  --snake-empty: #e7e4dd;
+  color: var(--text-primary);
+  background: var(--page-bg);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --page-bg: #171715;
+  --surface: #20201e;
+  --surface-raised: #292825;
+  --surface-header: #22211f;
+  --surface-hover: #35332e;
+  --surface-selected: #3a3832;
+  --surface-hover-muted: #45423b;
+  --board-bg: #1d1c1a;
+  --text-primary: #f3f1eb;
+  --text-secondary: #c9c6bd;
+  --text-muted: #a5a197;
+  --border-color: #49463f;
+  --border-strong: #716d63;
+  --focus-color: #f3f1eb;
+  --nav-hover-shadow: 0 0 16px rgba(0, 0, 0, 0.28);
+  --card-hover-shadow: 0 0 18px rgba(0, 0, 0, 0.32);
+  --cursor-glow: rgba(255, 255, 255, 0.16);
+  --wave-core-glow: rgba(255, 255, 255, 0.7);
+  --wave-drop-shadow: rgba(0, 0, 0, 0.8);
+  --snake-head: #f3f1eb;
+  --snake-head-glow: rgba(243, 241, 235, 0.38);
+  --snake-body: #77736a;
+  --snake-food: #d0ccc2;
+  --snake-food-glow: rgba(208, 204, 194, 0.38);
+  --snake-empty: #292825;
+}
+
 * {
   box-sizing: border-box;
+  transition:
+    color 250ms ease,
+    background-color 250ms ease,
+    border-color 250ms ease,
+    box-shadow 250ms ease,
+    outline-color 250ms ease,
+    fill 250ms ease,
+    stroke 250ms ease;
 }
 
 body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
-  background: #f7f6f2;
+  background: var(--page-bg);
+  color: var(--text-primary);
 }
 
 #root {
@@ -88,7 +152,7 @@ body {
     72px circle at
       var(--shine-x, -200px)
       calc(var(--shine-y, -200px) + 72px),
-    rgba(0, 0, 0, 0.2),
+    var(--cursor-glow),
     transparent 75%
   );
   content: '';
@@ -98,7 +162,7 @@ body {
 
 .wave-redraw:focus-visible {
   border-radius: 0.25rem;
-  outline: 2px solid #716d64;
+  outline: 2px solid var(--focus-color);
   outline-offset: 4px;
 }
 
@@ -128,8 +192,8 @@ body {
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
-  filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.75))
-    drop-shadow(0 7px 8px rgba(0, 0, 0, 0.8));
+  filter: drop-shadow(0 0 3px var(--wave-core-glow))
+    drop-shadow(0 7px 8px var(--wave-drop-shadow));
 }
 
 .snake-control {
@@ -138,21 +202,39 @@ body {
   height: 1.5rem;
   align-items: center;
   justify-content: center;
-  border: 1px solid #d1cdc3;
+  border: 1px solid var(--border-color);
   border-radius: 0.25rem;
-  background: #efede7;
-  color: #292821;
+  background: var(--surface-raised);
+  color: var(--text-primary);
   font-size: 0.75rem;
   line-height: 1;
 }
 
 .snake-control:hover {
-  background: #e3e0d9;
+  background: var(--surface-hover-muted);
 }
 
 .snake-control:focus-visible {
-  outline: 2px solid #716d64;
+  outline: 2px solid var(--focus-color);
   outline-offset: 2px;
+}
+
+.snake-head {
+  background: var(--snake-head);
+  box-shadow: 0 0 8px var(--snake-head-glow);
+}
+
+.snake-body {
+  background: var(--snake-body);
+}
+
+.snake-food {
+  background: var(--snake-food);
+  box-shadow: 0 0 8px var(--snake-food-glow);
+}
+
+.snake-empty {
+  background: var(--snake-empty);
 }
 
 @keyframes wave-enter {
@@ -166,6 +248,10 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none;
+  }
+
   .page-transition,
   .wave-redraw svg {
     animation: none;

@@ -299,17 +299,17 @@ function SnakeGame() {
   }[status]
 
   return (
-    <section className="mt-5 w-full rounded-lg border border-[#d1cdc3] bg-[#ffffff]/80 p-3">
+    <section className="mt-5 w-full rounded-lg border border-[color:var(--border-color)] bg-[color:var(--surface)] p-3">
       <div className="flex items-center justify-between">
         <div>
-          <p className="text-[0.65rem] uppercase tracking-[0.25em] text-[#625f57]">Mini arcade</p>
+          <p className="text-[0.65rem] uppercase tracking-[0.25em] text-[color:var(--text-secondary)]">Mini arcade</p>
           <h3 className="text-sm font-bold">Snake</h3>
         </div>
         <p className="text-sm font-semibold">Score: {score}</p>
       </div>
 
       <div
-        className="mt-3 grid aspect-[5/2] gap-0.5 rounded-md border border-[#d1cdc3] bg-[#f2f0ea] p-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#716d64]"
+        className="mt-3 grid aspect-[5/2] gap-0.5 rounded-md border border-[color:var(--border-color)] bg-[color:var(--board-bg)] p-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[color:var(--focus-color)]"
         role="group"
         aria-label="Snake game board"
         aria-describedby="snake-instructions"
@@ -337,12 +337,12 @@ function SnakeGame() {
               aria-hidden="true"
               className={`rounded-[2px] ${
                 snakeIndex === 0
-                  ? 'bg-[#4b4841] shadow-[0_0_8px_rgba(75,72,65,0.35)]'
+                  ? 'snake-head'
                   : snakeIndex > 0
-                    ? 'bg-[#aaa69c]'
+                    ? 'snake-body'
                     : isFood
-                      ? 'rounded-full bg-[#4a4741] shadow-[0_0_8px_rgba(74,71,65,0.4)]'
-                      : 'bg-[#e7e4dd]'
+                      ? 'rounded-full snake-food'
+                      : 'snake-empty'
               }`}
             />
           )
@@ -354,19 +354,19 @@ function SnakeGame() {
         Avoid the walls and your own tail.
       </p>
       <div className="mt-3 flex items-center justify-between gap-3">
-        <p className="text-xs text-[#5f5c55]" aria-live="polite">
+        <p className="text-xs text-[color:var(--text-secondary)]" aria-live="polite">
           {statusText}
         </p>
         <button
           type="button"
           onClick={startGame}
-          className="rounded-md border border-[#d7d3ca] bg-[#efede7] px-3 py-1.5 text-xs font-semibold transition-colors hover:bg-[#e3e0d9] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#716d64]"
+          className="rounded-md border border-[color:var(--border-color)] bg-[color:var(--surface-raised)] px-3 py-1.5 text-xs font-semibold transition-colors hover:bg-[color:var(--surface-hover-muted)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[color:var(--focus-color)]"
         >
           {status === 'ready' ? 'Start game' : status === 'playing' ? 'Restart' : 'Play again'}
         </button>
       </div>
       <div className="mt-2 flex items-center justify-between">
-        <span className="text-xs text-[#77736a]">Arrow keys or touch</span>
+        <span className="text-xs text-[color:var(--text-muted)]">Arrow keys or touch</span>
         <div className="grid grid-cols-3 gap-1" aria-label="Touch controls">
           <span />
           <button
@@ -494,22 +494,37 @@ const publications = [
 ]
 
 function App() {
+  const [theme, setTheme] = useState<'light' | 'dark'>('light')
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+  }, [theme])
+
   return (
-    <div className="min-h-screen bg-[#f7f6f2] text-[#292821]">
-      <AppShell />
+    <div className="min-h-screen bg-[color:var(--page-bg)] text-[color:var(--text-primary)]">
+      <AppShell
+        theme={theme}
+        onToggleTheme={() => setTheme((currentTheme) => (currentTheme === 'light' ? 'dark' : 'light'))}
+      />
     </div>
   )
 }
 
-function AppShell() {
+function AppShell({
+  theme,
+  onToggleTheme,
+}: {
+  theme: 'light' | 'dark'
+  onToggleTheme: () => void
+}) {
   const location = useLocation()
 
   return (
     <>
-      <header className="border-b border-[#d7d3ca] bg-[#efeee9]">
+      <header className="border-b border-[color:var(--border-color)] bg-[color:var(--surface-header)]">
         <div className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <Link to="/" className="flex items-center gap-3">
-            <div className="flex h-12 w-12 items-center justify-center rounded-lg border border-[#d7d3ca] bg-[#efede7] text-sm font-bold uppercase">
+            <div className="flex h-12 w-12 items-center justify-center rounded-lg border border-[color:var(--border-color)] bg-[color:var(--surface-raised)] text-sm font-bold uppercase">
               SK
             </div>
             <div>
@@ -525,16 +540,37 @@ function AppShell() {
                 <Link
                   key={item.path}
                   to={item.path}
-                  className={`rounded-lg border px-3 py-2 text-sm font-medium transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_0_16px_rgba(41,40,33,0.1)] ${
+                  className={`rounded-lg border px-3 py-2 text-sm font-medium transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[var(--nav-hover-shadow)] ${
                     active
-                      ? 'border-[#b8b4aa] bg-[#e8e5de] text-[#292821] hover:bg-[#ffffff]'
-                      : 'border-[#d7d3ca] bg-[#fbfaf7] text-[#292821] hover:border-[#b8b4aa] hover:bg-[#ffffff] hover:text-[#292821]'
+                      ? 'border-[color:var(--border-strong)] bg-[color:var(--surface-selected)] text-[color:var(--text-primary)] hover:bg-[color:var(--surface-hover)]'
+                      : 'border-[color:var(--border-color)] bg-[color:var(--surface)] text-[color:var(--text-primary)] hover:border-[color:var(--border-strong)] hover:bg-[color:var(--surface-hover)] hover:text-[color:var(--text-primary)]'
                   }`}
                 >
                   {item.name}
                 </Link>
               )
             })}
+            <button
+              type="button"
+              onClick={onToggleTheme}
+              aria-pressed={theme === 'dark'}
+              aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+              title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+              className="rounded-lg border border-[color:var(--border-color)] bg-[color:var(--surface)] px-3 py-2 text-sm font-medium text-[color:var(--text-primary)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[color:var(--border-strong)] hover:bg-[color:var(--surface-hover)] hover:shadow-[var(--nav-hover-shadow)]"
+            >
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                className="h-5 w-5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M9 18h6m-5 3h4m-3-3v-1a2 2 0 0 0-.9-1.7 7 7 0 1 1 7.8 0 2 2 0 0 0-.9 1.7v1" />
+              </svg>
+            </button>
           </nav>
         </div>
       </header>
@@ -549,7 +585,7 @@ function AppShell() {
         </Routes>
       </main>
 
-      <footer className="border-t border-[#d7d3ca] bg-[#efeee9] px-4 py-4 text-center text-sm sm:px-6">
+      <footer className="border-t border-[color:var(--border-color)] bg-[color:var(--surface-header)] px-4 py-4 text-center text-sm sm:px-6">
         © 2026 Sajid Kamal 
       </footer>
     </>
@@ -559,7 +595,7 @@ function AppShell() {
 function SectionTitle({ eyebrow, title }: { eyebrow: string; title: string }) {
   return (
     <div className="mb-6">
-      <p className="text-xs uppercase tracking-[0.4em] text-[#625f57]">{eyebrow}</p>
+      <p className="text-xs uppercase tracking-[0.4em] text-[color:var(--text-secondary)]">{eyebrow}</p>
       <h2 className="mt-2 text-3xl font-bold">{title}</h2>
     </div>
   )
@@ -568,28 +604,28 @@ function SectionTitle({ eyebrow, title }: { eyebrow: string; title: string }) {
 function HomePage() {
   return (
     <div className="space-y-6">
-      <section className="grid gap-6 rounded-xl border border-[#d7d3ca] bg-[#fbfaf7] p-6 md:grid-cols-[1.3fr_0.9fr] md:p-8">
+      <section className="grid gap-6 rounded-xl border border-[color:var(--border-color)] bg-[color:var(--surface)] p-6 md:grid-cols-[1.3fr_0.9fr] md:p-8">
         <div>
-          <p className="text-xs uppercase tracking-[0.5em] text-[#625f57]">Software engineer &amp; researcher</p>
+          <p className="text-xs uppercase tracking-[0.5em] text-[color:var(--text-secondary)]">Software engineer &amp; researcher</p>
           <h2 className="mt-3 text-4xl font-black uppercase leading-tight sm:text-5xl">
             Building reliable systems and thoughtful research.
           </h2>
-          <p className="mt-4 max-w-2xl text-base text-[#5f5c55]">
+          <p className="mt-4 max-w-2xl text-base text-[color:var(--text-secondary)]">
             I am currently a graduate student at Pennsylvania State University. My research area is: Cybersecurity, Data Privacy, &amp; Machine Learning. I am currently looking for research and internship opportunities for the summer 2027.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
-            <Link to="/projects" className="rounded-lg border border-[#d7d3ca] bg-[#e8e5de] px-5 py-3 text-sm font-semibold text-[#292821] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#b8b4aa] hover:bg-[#ffffff] hover:text-[#292821] hover:shadow-[0_0_18px_rgba(41,40,33,0.12)]">
+            <Link to="/projects" className="rounded-lg border border-[color:var(--border-color)] bg-[color:var(--surface-selected)] px-5 py-3 text-sm font-semibold text-[color:var(--text-primary)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[color:var(--border-strong)] hover:bg-[color:var(--surface-hover)] hover:text-[color:var(--text-primary)] hover:shadow-[var(--card-hover-shadow)]">
               View Projects
             </Link>
-            <Link to="/contact" className="rounded-lg border border-[#d7d3ca] px-5 py-3 text-sm font-semibold transition-all duration-200 hover:-translate-y-0.5 hover:border-[#b8b4aa] hover:bg-[#ffffff] hover:text-[#292821] hover:shadow-[0_0_18px_rgba(41,40,33,0.12)]">
+            <Link to="/contact" className="rounded-lg border border-[color:var(--border-color)] px-5 py-3 text-sm font-semibold transition-all duration-200 hover:-translate-y-0.5 hover:border-[color:var(--border-strong)] hover:bg-[color:var(--surface-hover)] hover:text-[color:var(--text-primary)] hover:shadow-[var(--card-hover-shadow)]">
               Contact Me
             </Link>
           </div>
           <SnakeGame />
         </div>
 
-        <div className="flex flex-col justify-between rounded-xl border border-[#d7d3ca] bg-[#efede7] p-5">
-          <figure className="portrait-frame mx-auto mb-5 aspect-square w-full max-w-64 overflow-hidden border border-[#d7d3ca]">
+        <div className="flex flex-col justify-between rounded-xl border border-[color:var(--border-color)] bg-[color:var(--surface-raised)] p-5">
+          <figure className="portrait-frame mx-auto mb-5 aspect-square w-full max-w-64 overflow-hidden border border-[color:var(--border-color)]">
             <img
               src={portrait2}
               alt="Sajid Kamal"
@@ -601,15 +637,15 @@ function HomePage() {
             <p className="mt-2 text-2xl font-bold">Seeking 2027 summer research &amp; internship opportunities</p>
           </div>
           <div className="mt-6 grid grid-cols-3 gap-3 text-center">
-            <div className="rounded-lg border border-[#d7d3ca] bg-[#fbfaf7] p-3">
+            <div className="rounded-lg border border-[color:var(--border-color)] bg-[color:var(--surface)] p-3">
               <p className="text-2xl font-bold">4+</p>
               <p className="text-xs uppercase">Projects</p>
             </div>
-            <div className="rounded-lg border border-[#d7d3ca] bg-[#fbfaf7] p-3">
+            <div className="rounded-lg border border-[color:var(--border-color)] bg-[color:var(--surface)] p-3">
               <p className="text-2xl font-bold">2</p>
               <p className="text-xs uppercase">Internships</p>
             </div>
-            <div className="rounded-lg border border-[#d7d3ca] bg-[#fbfaf7] p-3">
+            <div className="rounded-lg border border-[color:var(--border-color)] bg-[color:var(--surface)] p-3">
               <p className="text-2xl font-bold">3</p>
               <p className="text-xs uppercase">Papers</p>
             </div>
@@ -620,30 +656,30 @@ function HomePage() {
       <InteractiveWave />
 
       <section className="grid gap-6 md:grid-cols-[1.1fr_0.9fr]">
-        <div className="rounded-xl border border-[#d7d3ca] bg-[#fbfaf7] p-6">
+        <div className="rounded-xl border border-[color:var(--border-color)] bg-[color:var(--surface)] p-6">
           <SectionTitle eyebrow="About" title="What I work on" />
-          <p className="text-[#5f5c55]">
+          <p className="text-[color:var(--text-secondary)]">
             My work spans production software engineering, machine learning, and differential privacy. I&rsquo;ve shipped infrastructure at Amazon, built systems from scratch (a compiler, an operating system), and published research on LLMs and privacy. I care about writing correct, maintainable code and backing claims with real evaluation.
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
             {['Python', 'C/C++', 'Java', 'Kotlin', 'TypeScript', 'PyTorch', 'AWS'].map((skill) => (
-              <span key={skill} className="rounded-md border border-[#d7d3ca] bg-[#efede7] px-3 py-1 text-sm">
+              <span key={skill} className="rounded-md border border-[color:var(--border-color)] bg-[color:var(--surface-raised)] px-3 py-1 text-sm">
                 {skill}
               </span>
             ))}
           </div>
         </div>
 
-        <div className="rounded-xl border border-[#d7d3ca] bg-[#efede7] p-6">
+        <div className="rounded-xl border border-[color:var(--border-color)] bg-[color:var(--surface-raised)] p-6">
           <SectionTitle eyebrow="Highlights" title="Recent Experience" />
           <div className="flex items-start gap-3">
             <figure className="w-1/3">
               <img
                 src={barcelonaPhoto}
                 alt="ACM CHI 2026 welcome sign in Barcelona, Spain"
-                className="aspect-[9/16] w-full rounded-lg border border-[#d7d3ca] object-cover object-[center_32%]"
+                className="aspect-[9/16] w-full rounded-lg border border-[color:var(--border-color)] object-cover object-[center_32%]"
               />
-              <figcaption className="mt-2 text-xs text-[#625f57]">
+              <figcaption className="mt-2 text-xs text-[color:var(--text-secondary)]">
                 ACM CHI 2026 · Barcelona, Spain
               </figcaption>
             </figure>
@@ -652,9 +688,9 @@ function HomePage() {
                 <img
                   src={barcelonaPresentation}
                   alt="ScamPilot research presentation at ACM CHI 2026"
-                  className="aspect-[4/3] w-full rounded-lg border border-[#d7d3ca] object-cover"
+                  className="aspect-[4/3] w-full rounded-lg border border-[color:var(--border-color)] object-cover"
                 />
-                <figcaption className="mt-2 text-xs text-[#625f57]">
+                <figcaption className="mt-2 text-xs text-[color:var(--text-secondary)]">
                   Presenting ScamPilot
                 </figcaption>
               </figure>
@@ -662,29 +698,29 @@ function HomePage() {
                 <img
                   src={barcelonaResearch}
                   alt="ScamPilot research team at ACM CHI 2026"
-                  className="aspect-[4/3] w-full rounded-lg border border-[#d7d3ca] object-cover"
+                  className="aspect-[4/3] w-full rounded-lg border border-[color:var(--border-color)] object-cover"
                 />
-                <figcaption className="mt-2 text-xs text-[#625f57]">
+                <figcaption className="mt-2 text-xs text-[color:var(--text-secondary)]">
                   ScamPilot research team
                 </figcaption>
               </figure>
             </div>
           </div>
-          <p className="mt-4 text-sm text-[#5f5c55]">
+          <p className="mt-4 text-sm text-[color:var(--text-secondary)]">
             I recently attended ACM SIGCHI in Barcelona, Spain to present my research work in the
             intersection of LLM and HCI.
           </p>
         </div>
       </section>
 
-      <section className="rounded-xl border border-[#d7d3ca] bg-[#fbfaf7] p-6">
+      <section className="rounded-xl border border-[color:var(--border-color)] bg-[color:var(--surface)] p-6">
         <SectionTitle eyebrow="Featured" title="Projects & Publications" />
         <h3 className="mb-3 text-xl font-semibold">Publications</h3>
         <div className="grid gap-4 md:grid-cols-2">
           {publications.map((publication) => (
             <article
               key={publication.title}
-              className="rounded-lg border border-[#d7d3ca] bg-[#efede7] p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#b8b4aa] hover:bg-[#ffffff] hover:shadow-[0_0_18px_rgba(41,40,33,0.12)]"
+              className="rounded-lg border border-[color:var(--border-color)] bg-[color:var(--surface-raised)] p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-[color:var(--border-strong)] hover:bg-[color:var(--surface-hover)] hover:shadow-[var(--card-hover-shadow)]"
             >
               <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between">
                 <h4 className="font-semibold">
@@ -693,7 +729,7 @@ function HomePage() {
                       href={publication.link}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="underline decoration-[#b8b4aa] underline-offset-4 hover:decoration-[#292821]"
+                      className="underline decoration-[color:var(--border-strong)] underline-offset-4 hover:decoration-[color:var(--text-primary)]"
                     >
                       {publication.title}
                     </a>
@@ -701,9 +737,9 @@ function HomePage() {
                     publication.title
                   )}
                 </h4>
-                <span className="text-sm font-semibold text-[#625f57]">{publication.year}</span>
+                <span className="text-sm font-semibold text-[color:var(--text-secondary)]">{publication.year}</span>
               </div>
-              <p className="mt-2 text-sm text-[#5f5c55]">{publication.venue}</p>
+              <p className="mt-2 text-sm text-[color:var(--text-secondary)]">{publication.venue}</p>
             </article>
           ))}
         </div>
@@ -716,13 +752,13 @@ function HomePage() {
                 href={project.link}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="block rounded-lg border border-[#d7d3ca] bg-[#efede7] p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#b8b4aa] hover:bg-[#ffffff] hover:shadow-[0_0_18px_rgba(41,40,33,0.12)]"
+                className="block rounded-lg border border-[color:var(--border-color)] bg-[color:var(--surface-raised)] p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-[color:var(--border-strong)] hover:bg-[color:var(--surface-hover)] hover:shadow-[var(--card-hover-shadow)]"
               >
                 <h3 className="font-semibold">{project.title}</h3>
-                <p className="mt-2 text-sm text-[#5f5c55]">{project.summary}</p>
+                <p className="mt-2 text-sm text-[color:var(--text-secondary)]">{project.summary}</p>
                 <div className="mt-3 flex flex-wrap gap-2">
                   {project.tags.map((tag) => (
-                    <span key={tag} className="text-xs uppercase tracking-wide text-[#625f57]">
+                    <span key={tag} className="text-xs uppercase tracking-wide text-[color:var(--text-secondary)]">
                       {tag}
                     </span>
                   ))}
@@ -747,13 +783,13 @@ function ProjectsPage() {
             href={project.link}
             target="_blank"
             rel="noreferrer"
-            className="block rounded-xl border border-[#d7d3ca] bg-[#fbfaf7] p-5 transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#efede7] hover:shadow-[0_0_18px_rgba(41,40,33,0.12)]"
+            className="block rounded-xl border border-[color:var(--border-color)] bg-[color:var(--surface)] p-5 transition-all duration-200 hover:-translate-y-0.5 hover:bg-[color:var(--surface-raised)] hover:shadow-[var(--card-hover-shadow)]"
           >
             <h3 className="text-xl font-bold">{project.title}</h3>
-            <p className="mt-2 text-sm text-[#5f5c55]">{project.summary}</p>
+            <p className="mt-2 text-sm text-[color:var(--text-secondary)]">{project.summary}</p>
             <div className="mt-4 flex flex-wrap gap-2">
               {project.tags.map((tag) => (
-                <span key={tag} className="rounded-md border border-[#d7d3ca] bg-[#efede7] px-2 py-1 text-xs uppercase">
+                <span key={tag} className="rounded-md border border-[color:var(--border-color)] bg-[color:var(--surface-raised)] px-2 py-1 text-xs uppercase">
                   {tag}
                 </span>
               ))}
@@ -771,15 +807,15 @@ function ExperiencePage() {
       <SectionTitle eyebrow="Timeline" title="Experience" />
       <div className="space-y-4">
         {experiences.map((exp) => (
-          <div key={exp.role + exp.period} className="rounded-xl border border-[#d7d3ca] bg-[#fbfaf7] p-5">
+          <div key={exp.role + exp.period} className="rounded-xl border border-[color:var(--border-color)] bg-[color:var(--surface)] p-5">
             <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <h3 className="text-xl font-bold">{exp.role}</h3>
-                <p className="text-sm text-[#625f57]">{exp.company}</p>
+                <p className="text-sm text-[color:var(--text-secondary)]">{exp.company}</p>
               </div>
               <p className="text-sm font-semibold">{exp.period}</p>
             </div>
-            <p className="mt-3 text-sm text-[#5f5c55]">{exp.details}</p>
+            <p className="mt-3 text-sm text-[color:var(--text-secondary)]">{exp.details}</p>
           </div>
         ))}
       </div>
@@ -793,11 +829,11 @@ function PublicationsPage() {
       <SectionTitle eyebrow="Research" title="Publications" />
       <div className="space-y-4">
         {publications.map((pub) => (
-          <div key={pub.title} className="rounded-xl border border-[#d7d3ca] bg-[#fbfaf7] p-5">
+          <div key={pub.title} className="rounded-xl border border-[color:var(--border-color)] bg-[color:var(--surface)] p-5">
             <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
               <h3 className="text-lg font-bold">
                 {pub.link ? (
-                  <a href={pub.link} target="_blank" rel="noopener noreferrer" className="underline decoration-[#b8b4aa] underline-offset-4 transition hover:text-[#292821] hover:decoration-[#292821]">
+                  <a href={pub.link} target="_blank" rel="noopener noreferrer" className="underline decoration-[color:var(--border-strong)] underline-offset-4 transition hover:text-[color:var(--text-primary)] hover:decoration-[color:var(--text-primary)]">
                     {pub.title}
                   </a>
                 ) : (
@@ -806,7 +842,7 @@ function PublicationsPage() {
               </h3>
               <span className="text-sm font-semibold">{pub.year}</span>
             </div>
-            <p className="mt-2 text-sm text-[#625f57]">{pub.venue}</p>
+            <p className="mt-2 text-sm text-[color:var(--text-secondary)]">{pub.venue}</p>
           </div>
         ))}
       </div>
@@ -817,7 +853,7 @@ function PublicationsPage() {
 function ContactPage() {
   return (
     <div className="grid gap-6 md:grid-cols-[1fr_0.9fr]">
-      <div className="rounded-lg border border-[#d7d3ca] bg-[#fbfaf7] p-6">
+      <div className="rounded-lg border border-[color:var(--border-color)] bg-[color:var(--surface)] p-6">
         <SectionTitle eyebrow="Reach out" title="Contact" />
         <ul className="space-y-3 text-sm">
           <li><span className="font-semibold">Email:</span> sazidkamal71@gmail.com</li>
@@ -826,7 +862,7 @@ function ContactPage() {
         </ul>
       </div>
 
-      <div className="rounded-xl border border-[#d7d3ca] bg-[#efede7] p-6">
+      <div className="rounded-xl border border-[color:var(--border-color)] bg-[color:var(--surface-raised)] p-6">
         <SectionTitle eyebrow="Social" title="Links" />
         <div className="grid grid-cols-2 gap-3">
           {[
@@ -840,7 +876,7 @@ function ContactPage() {
               href={social.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="rounded-lg border border-[#d7d3ca] bg-[#fbfaf7] px-4 py-3 text-center text-sm font-semibold transition-all duration-200 hover:-translate-y-0.5 hover:border-[#b8b4aa] hover:bg-[#ffffff] hover:text-[#292821] hover:shadow-[0_0_18px_rgba(41,40,33,0.12)]"
+              className="rounded-lg border border-[color:var(--border-color)] bg-[color:var(--surface)] px-4 py-3 text-center text-sm font-semibold transition-all duration-200 hover:-translate-y-0.5 hover:border-[color:var(--border-strong)] hover:bg-[color:var(--surface-hover)] hover:text-[color:var(--text-primary)] hover:shadow-[var(--card-hover-shadow)]"
             >
               {social.label}
             </a>
@@ -848,15 +884,15 @@ function ContactPage() {
         </div>
       </div>
 
-      <div className="rounded-xl border border-[#d7d3ca] bg-[#fbfaf7] p-6 md:col-span-2">
+      <div className="rounded-xl border border-[color:var(--border-color)] bg-[color:var(--surface)] p-6 md:col-span-2">
         <SectionTitle eyebrow="CV" title="Curriculum Vitae" />
-        <p className="-mt-2 mb-4 text-sm text-[#5f5c55]">View or download my CV as a PDF.</p>
+        <p className="-mt-2 mb-4 text-sm text-[color:var(--text-secondary)]">View or download my CV as a PDF.</p>
         <div className="flex flex-wrap gap-3">
           <a
             href={resumePdf}
             target="_blank"
             rel="noopener noreferrer"
-            className="rounded-lg border border-[#d7d3ca] bg-[#efede7] px-4 py-3 text-sm font-semibold transition-all duration-200 hover:-translate-y-0.5 hover:border-[#b8b4aa] hover:bg-[#ffffff] hover:shadow-[0_0_18px_rgba(41,40,33,0.12)]"
+            className="rounded-lg border border-[color:var(--border-color)] bg-[color:var(--surface-raised)] px-4 py-3 text-sm font-semibold transition-all duration-200 hover:-translate-y-0.5 hover:border-[color:var(--border-strong)] hover:bg-[color:var(--surface-hover)] hover:shadow-[var(--card-hover-shadow)]"
           >
             View CV
           </a>
